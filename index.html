@@ -119,6 +119,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   display:flex;
   align-items:center;
   justify-content:space-between;
+  flex-wrap:wrap;
   gap:16px;
 }
 .brand-lockup{display:flex;align-items:center;gap:12px}
@@ -378,6 +379,60 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .export-button:hover{border-color:var(--accent);color:var(--accent)}
 .records-notice{min-height:18px;margin-top:8px;color:var(--muted);font-size:12px;text-align:center}
 
+/* Learning path and guided practice */
+.mode-navigation{display:flex;gap:6px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--surface-soft)}
+.mode-navigation button{border:0;border-radius:8px;padding:8px 12px;background:transparent;cursor:pointer;font-weight:700}
+.mode-navigation button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text)}
+.learning-screen{width:100%;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-small)}
+.content-layout.learning-active{grid-template-columns:minmax(0,1fr)}
+.learning-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+.learning-heading h2{font-size:24px;letter-spacing:-.03em}
+.learning-heading p{margin-top:5px;color:var(--muted);line-height:1.5}
+.learning-progress{display:flex;align-items:center;gap:9px;min-width:145px;color:var(--muted);font-size:13px}
+.learning-progress strong{color:var(--text);font-size:16px}
+.learning-progress-track{height:8px;flex:1;overflow:hidden;border-radius:99px;background:var(--surface-soft)}
+.learning-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .2s ease}
+.learning-columns{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:16px;align-items:start}
+.learning-card{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.learning-card h3{margin-bottom:8px;font-size:17px}
+.learning-muted{color:var(--muted);font-size:13px;line-height:1.5}
+.learning-lesson-list{display:grid;gap:6px;margin-top:14px;list-style:none}
+.learning-chapter-label{padding:10px 4px 2px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.learning-lesson-list button{display:flex;width:100%;align-items:center;gap:9px;padding:10px;border:1px solid transparent;border-radius:10px;background:var(--surface-soft);text-align:left;cursor:pointer}
+.learning-lesson-list button:hover:not(:disabled),.learning-lesson-list button[aria-current="true"]{border-color:var(--accent)}
+.learning-lesson-list button:disabled{cursor:not-allowed;opacity:.55}
+.learning-lesson-list button strong{font-size:13px}
+.learning-lesson-state{margin-left:auto;color:var(--muted);font-size:12px}
+.learning-lesson-content{display:grid;gap:12px}
+.learning-objectives{padding:12px 14px;border-radius:10px;background:var(--surface-soft);color:var(--muted);font-size:13px;line-height:1.5}
+.learning-objectives strong{display:block;margin-bottom:4px;color:var(--text)}
+.learning-section{padding:13px 14px;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;background:var(--surface-soft)}
+.learning-section h4{margin-bottom:5px;font-size:14px}
+.learning-section p{color:var(--muted);font-size:14px;line-height:1.55}
+.learning-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.learning-actions button,.learning-digit{padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);cursor:pointer}
+.learning-actions .learning-primary{border-color:var(--accent);background:var(--accent);color:var(--accent-text);font-weight:700}
+.learning-actions button:disabled{cursor:not-allowed;opacity:.55}
+.learning-exercise{display:grid;gap:14px}
+.learning-exercise h3{font-size:19px}
+.learning-exercise-instructions{color:var(--muted);line-height:1.5}
+.learning-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,380px);aspect-ratio:1;border:2px solid var(--box-line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.learning-cell{display:grid;place-items:center;min-width:0;padding:0;border:0;border-right:1px solid var(--cell-border);border-bottom:1px solid var(--cell-border);background:var(--surface);color:var(--text);font-size:clamp(12px,3vw,20px);cursor:pointer}
+.learning-cell:nth-child(3n){border-right:2px solid var(--box-line)}
+.learning-cell:nth-child(9n){border-right:0}
+.learning-cell:nth-child(n+19):nth-child(-n+27),.learning-cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--box-line)}
+.learning-cell.given{font-weight:800}
+.learning-cell.selected{background:var(--selected);box-shadow:inset 0 0 0 2px var(--accent)}
+.learning-cell.exercise-focus{outline:2px dashed var(--accent);outline-offset:-4px}
+.learning-digits{display:flex;flex-wrap:wrap;gap:6px}
+.learning-digit{min-width:38px;padding:8px}
+.learning-digit[aria-pressed="true"]{border-color:var(--accent);background:var(--selected)}
+.learning-feedback{min-height:42px;padding:10px 12px;border-radius:10px;background:var(--surface-soft);color:var(--muted);line-height:1.5}
+.learning-feedback[data-result="correct"]{color:#087443}
+:root[data-theme="dark"] .learning-feedback[data-result="correct"]{color:#86efac}
+.learning-feedback[data-result="incorrect"]{color:var(--error-text)}
+.learning-empty{padding:18px;border-radius:12px;background:var(--surface-soft);color:var(--muted);line-height:1.5}
+
 /* 棋盘 */
 .board{
   display:flex;
@@ -509,6 +564,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   .main-wrap{width:100%;flex-direction:column;align-items:center;}
   .content-layout{grid-template-columns:1fr;max-width:480px}
   .records-panel{width:100%;order:2}
+  .learning-columns{grid-template-columns:1fr}
   .board{width:min(88vw,64vh,480px);min-width:0;max-width:480px;}
   .panel-right{width:min(88vw,480px);max-width:480px;}
   .num-panel{grid-template-columns:repeat(5,1fr);}
@@ -516,7 +572,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   .settings-bar{order:4}
 }
 @media(max-width:520px){
-  body{gap:12px;padding:16px 10px 24px}
+  body{gap:12px;padding:16px 10px 24px;align-items:stretch}
   .brand-copy h1{font-size:22px}
   .brand-copy p{font-size:12px}
   .brand-mark{padding:8px;gap:2px}
@@ -534,6 +590,13 @@ button:disabled{cursor:not-allowed;opacity:.55}
   .tool-bar button{font-size:14px;padding:10px 4px}
   .help-box{padding:19px}
   .help-list li{grid-template-columns:1fr;gap:2px}
+  .learning-screen{min-width:0;padding:15px}
+  .learning-heading{min-width:0;flex-direction:column}
+  .learning-heading>div,.learning-card{min-width:0}
+  .learning-heading h2{font-size:20px;overflow-wrap:anywhere}
+  .learning-progress{width:100%;min-width:0}
+  .learning-columns{grid-template-columns:minmax(0,1fr)}
+  .learning-actions button{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto !important;transition:none !important;animation:none !important}
@@ -561,6 +624,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
       <p data-i18n="tagline">A little focus, one square at a time.</p>
     </div>
   </div>
+  <nav class="mode-navigation" aria-label="Main sections">
+    <button id="gameModeBtn" type="button" aria-pressed="true" data-i18n="gameSection">Game</button>
+    <button id="learningModeBtn" type="button" aria-pressed="false" data-i18n="learningSection">Learning</button>
+  </nav>
   <button class="help-trigger" id="helpButton" type="button" aria-haspopup="dialog" aria-controls="helpDialog" data-i18n-aria="help">
     <span class="help-mark" aria-hidden="true">?</span>
     <span class="help-label" data-i18n="help">How to play</span>
@@ -643,7 +710,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   </div>
 </div>
 
-  <div class="content-layout">
+  <div class="content-layout" id="contentLayout">
     <main class="game-area">
       <section class="start-screen" id="startScreen">
         <div class="start-card">
@@ -681,6 +748,28 @@ button:disabled{cursor:not-allowed;opacity:.55}
           </div>
         </div>
       </div>
+      <section class="learning-screen hidden" id="learningScreen" aria-labelledby="learningTitle">
+        <div class="learning-heading">
+          <div>
+            <h2 id="learningTitle"></h2>
+            <p id="learningDescription"></p>
+          </div>
+          <div class="learning-progress" aria-live="polite">
+            <strong id="learningProgressCount">0 / 7</strong>
+            <div class="learning-progress-track" role="progressbar" aria-label="Learning path progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="learningProgressBar" style="width:0%"></span>
+            </div>
+          </div>
+        </div>
+        <div class="learning-columns">
+          <section class="learning-card" aria-labelledby="learningPathHeading">
+            <h3 id="learningPathHeading"></h3>
+            <p class="learning-muted" id="learningPathSummary"></p>
+            <ol class="learning-lesson-list" id="learningLessonList"></ol>
+          </section>
+          <section class="learning-card" id="learningLessonPanel" aria-live="polite"></section>
+        </div>
+      </section>
     </main>
     <aside class="records-panel" id="recordsPanel" aria-labelledby="recordsTitle">
       <div class="records-heading">
@@ -702,6 +791,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   </div>
 </div>
 
+<script src="learning.js"></script>
 <script>
 const translations = {
   en: {
@@ -842,6 +932,82 @@ const translations = {
   }
 };
 
+const learningTranslations = {
+  en: {
+    gameSection:"Game",learningSection:"Learning",learningTitle:"Learning Mode",
+    learningDescription:"Build your Sudoku skills one clear deduction at a time.",
+    learningPath:"Learning path",learningProgress:"Lessons completed",learningObjectives:"Learning objectives",
+    learningLessonComplete:"Lesson complete",learningLocked:"Locked",learningCompleted:"Completed",
+    learningOpen:"Open lesson",learningStartPractice:"Practice this technique",learningFinishLesson:"Complete lesson",
+    learningPracticeTitle:"Guided practice",learningCandidatePrompt:"Select the highlighted empty cell, then choose one digit that is still a valid candidate.",
+    learningPlacementPrompt:"Find a cell and digit that this technique proves must be placed.",
+    learningEliminationPrompt:"Find a cell and candidate digit that this technique proves can be eliminated.",
+    learningChooseCell:"Select a cell on the grid.",learningChooseDigit:"Choose a digit from 1 to 9.",
+    learningCheckAnswer:"Check answer",learningBackToLesson:"Back to lesson",learningTryAgain:"Not quite.",
+    learningCorrect:"Correct. {reason}",learningCandidateCorrect:"That is a valid candidate. {reason}",
+    learningNoExercise:"This lesson has no practice exercise yet.",learningReadFirst:"Read the lesson before starting its exercise.",
+    learningAllDone:"You have completed every lesson in this path.",learningSaveError:"Learning progress could not be saved.",
+    learningPathProgress:"{count} of {total} lessons completed",learningNext:"Recommended next lesson",
+    learningNoLessons:"Choose a lesson to get started."
+  },
+  "zh-CN": {
+    gameSection:"游戏",learningSection:"学习",learningTitle:"学习模式",
+    learningDescription:"一次掌握一个清晰的数独推理技巧。",
+    learningPath:"学习路径",learningProgress:"已完成课程",learningObjectives:"学习目标",
+    learningLessonComplete:"课程已完成",learningLocked:"未解锁",learningCompleted:"已完成",
+    learningOpen:"打开课程",learningStartPractice:"练习此技巧",learningFinishLesson:"完成课程",
+    learningPracticeTitle:"引导练习",learningCandidatePrompt:"选择高亮的空格，然后选一个仍然有效的候选数字。",
+    learningPlacementPrompt:"找出此技巧能够证明必须填写的格子和数字。",
+    learningEliminationPrompt:"找出此技巧能够证明可以排除的格子和候选数字。",
+    learningChooseCell:"请在棋盘上选择一个格子。",learningChooseDigit:"请选择 1 到 9 的数字。",
+    learningCheckAnswer:"检查答案",learningBackToLesson:"返回课程",learningTryAgain:"还不正确。",
+    learningCorrect:"正确。{reason}",learningCandidateCorrect:"这是有效候选数。{reason}",
+    learningNoExercise:"本课程暂时没有练习。",learningReadFirst:"请先阅读课程内容，再开始练习。",
+    learningAllDone:"你已完成此学习路径的所有课程。",learningSaveError:"无法保存学习进度。",
+    learningPathProgress:"已完成 {count} / {total} 节课",learningNext:"推荐的下一课",
+    learningNoLessons:"选择一节课程开始学习。"
+  },
+  ja: {
+    gameSection:"ゲーム",learningSection:"学習",learningTitle:"学習モード",
+    learningDescription:"一つずつ、確かな数独の推理を身につけましょう。",
+    learningPath:"学習パス",learningProgress:"完了したレッスン",learningObjectives:"学習目標",
+    learningLessonComplete:"レッスン完了",learningLocked:"未解放",learningCompleted:"完了",
+    learningOpen:"レッスンを開く",learningStartPractice:"この手筋を練習",learningFinishLesson:"レッスンを完了",
+    learningPracticeTitle:"ガイド付き練習",learningCandidatePrompt:"強調された空マスを選び、候補として残る数字を一つ選んでください。",
+    learningPlacementPrompt:"この手筋で確定できるマスと数字を見つけてください。",
+    learningEliminationPrompt:"この手筋で消去できる候補を見つけてください。",
+    learningChooseCell:"盤面からマスを選択してください。",learningChooseDigit:"1〜9の数字を選択してください。",
+    learningCheckAnswer:"答えを確認",learningBackToLesson:"レッスンに戻る",learningTryAgain:"もう一度考えてみましょう。",
+    learningCorrect:"正解です。{reason}",learningCandidateCorrect:"有効な候補です。{reason}",
+    learningNoExercise:"このレッスンにはまだ練習問題がありません。",learningReadFirst:"練習の前にレッスンを読んでください。",
+    learningAllDone:"この学習パスのすべてのレッスンを完了しました。",learningSaveError:"学習の進捗を保存できませんでした。",
+    learningPathProgress:"{total} レッスン中 {count} 完了",learningNext:"次のおすすめレッスン",
+    learningNoLessons:"レッスンを選んで学習を始めましょう。"
+  },
+  ko: {
+    gameSection:"게임",learningSection:"학습",learningTitle:"학습 모드",
+    learningDescription:"한 번에 하나씩 스도쿠 추론 기술을 익혀 보세요.",
+    learningPath:"학습 경로",learningProgress:"완료한 수업",learningObjectives:"학습 목표",
+    learningLessonComplete:"수업 완료",learningLocked:"잠김",learningCompleted:"완료",
+    learningOpen:"수업 열기",learningStartPractice:"이 기술 연습하기",learningFinishLesson:"수업 완료하기",
+    learningPracticeTitle:"가이드 연습",learningCandidatePrompt:"강조된 빈칸을 선택한 뒤 유효한 후보 숫자 하나를 고르세요.",
+    learningPlacementPrompt:"이 기술로 확정할 수 있는 칸과 숫자를 찾으세요.",
+    learningEliminationPrompt:"이 기술로 제거할 수 있는 칸과 후보 숫자를 찾으세요.",
+    learningChooseCell:"격자에서 칸을 선택하세요.",learningChooseDigit:"1에서 9까지 숫자를 고르세요.",
+    learningCheckAnswer:"답 확인",learningBackToLesson:"수업으로 돌아가기",learningTryAgain:"아직 정답이 아닙니다.",
+    learningCorrect:"정답입니다. {reason}",learningCandidateCorrect:"유효한 후보입니다. {reason}",
+    learningNoExercise:"이 수업에는 아직 연습 문제가 없습니다.",learningReadFirst:"연습을 시작하기 전에 수업을 읽으세요.",
+    learningAllDone:"이 학습 경로의 모든 수업을 완료했습니다.",learningSaveError:"학습 진행 상황을 저장할 수 없습니다.",
+    learningPathProgress:"전체 {total}개 중 {count}개 수업 완료",learningNext:"다음 추천 수업",
+    learningNoLessons:"수업을 선택해 학습을 시작하세요."
+  }
+};
+
+function learningText(key, values = {}) {
+  return (learningTranslations[currentLanguage]?.[key] || learningTranslations.en[key] || key)
+    .replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
+}
+
 const LANGUAGE_KEY = "sudokuLanguage";
 const THEME_KEY = "sudokuTheme";
 let currentLanguage = ["en","zh-CN","ja","ko"].includes(localStorage.getItem(LANGUAGE_KEY))
@@ -854,7 +1020,8 @@ function t(key, values = {}) {
 function updateLanguage() {
   document.documentElement.lang = currentLanguage;
   document.querySelectorAll("[data-i18n]").forEach(el=>{
-    el.textContent = t(el.dataset.i18n);
+    el.textContent = learningTranslations[currentLanguage]?.[el.dataset.i18n]
+      ? learningText(el.dataset.i18n) : t(el.dataset.i18n);
   });
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>{
     const key = el.dataset.i18nAria;
@@ -879,6 +1046,7 @@ function updateLanguage() {
   pencilBtn.textContent = noteMode ? t("pencilOn") : t("pencilOff");
   pencilBtn.setAttribute("aria-pressed",String(noteMode));
   showMsg("");
+  if(currentAppSection === "learning") renderLearningHub();
 }
 function updateThemeUI() {
   document.documentElement.dataset.theme = currentTheme;
@@ -1002,6 +1170,13 @@ let isGameActive = false;
 let gameStartedAt = null;
 let totalElapsedSeconds = 0;
 let gameRecords = [];
+let currentAppSection = "game";
+let learningProgress = SudokuLearning.createEmptyProgress();
+let currentLearningLessonId = null;
+let currentLearningExerciseId = null;
+let selectedLearningCell = null;
+let selectedLearningDigit = null;
+let learningFeedback = { result: "", message: "" };
 
 // 历史统计 & 未完成对局缓存
 function readLocalJson(key,fallback){
@@ -1064,6 +1239,19 @@ const restartBtn = document.getElementById("restartBtn");
 const helpDialog = document.getElementById("helpDialog");
 const helpButton = document.getElementById("helpButton");
 const helpClose = document.getElementById("helpClose");
+const gameModeBtn = document.getElementById("gameModeBtn");
+const learningModeBtn = document.getElementById("learningModeBtn");
+const learningScreen = document.getElementById("learningScreen");
+const learningTitleEl = document.getElementById("learningTitle");
+const learningDescriptionEl = document.getElementById("learningDescription");
+const learningProgressCountEl = document.getElementById("learningProgressCount");
+const learningProgressTrackEl = document.querySelector(".learning-progress-track");
+const learningProgressBarEl = document.getElementById("learningProgressBar");
+const learningPathHeadingEl = document.getElementById("learningPathHeading");
+const learningPathSummaryEl = document.getElementById("learningPathSummary");
+const learningLessonListEl = document.getElementById("learningLessonList");
+const learningLessonPanelEl = document.getElementById("learningLessonPanel");
+const contentLayoutEl = document.getElementById("contentLayout");
 
 helpButton.addEventListener("click",()=>{
   helpDialog.showModal();
@@ -1071,6 +1259,8 @@ helpButton.addEventListener("click",()=>{
 });
 helpClose.addEventListener("click",()=>helpDialog.close());
 helpDialog.addEventListener("close",()=>helpButton.focus());
+gameModeBtn.addEventListener("click",()=>setCurrentAppSection("game"));
+learningModeBtn.addEventListener("click",()=>setCurrentAppSection("learning"));
 
 document.getElementById("languageSelect").addEventListener("change",event=>{
   currentLanguage = event.target.value;
@@ -1145,6 +1335,249 @@ function renderStatsUI(){
     recordListEl.appendChild(entry);
   });
 }
+function getLearningLessons(){
+  return SudokuLearning.getCourse("sudoku-fundamentals").chapters
+    .flatMap(chapter=>chapter.lessons);
+}
+function isLearningLessonUnlocked(lesson){
+  return lesson.prerequisites.every(id=>Boolean(learningProgress.lessons[id]));
+}
+function hasCompletedLearningExercise(lesson){
+  return !lesson.exercise || (learningProgress.exercises[lesson.exercise.id]?.correct || 0) > 0;
+}
+function createLearningElement(tag,className,text){
+  const element=document.createElement(tag);
+  if(className) element.className=className;
+  if(text !== undefined) element.textContent=text;
+  return element;
+}
+function renderLearningHub(){
+  const course=SudokuLearning.getCourse("sudoku-fundamentals");
+  if(!course) throw new Error("The Sudoku Fundamentals learning path is unavailable.");
+  learningTitleEl.textContent=learningText("learningTitle");
+  learningDescriptionEl.textContent=learningText("learningDescription");
+  learningPathHeadingEl.textContent=course.title;
+  learningPathSummaryEl.textContent=course.description;
+  const lessons=getLearningLessons();
+  const completedCount=lessons.filter(lesson=>Boolean(learningProgress.lessons[lesson.id])).length;
+  const progressPercent=Math.round(completedCount/lessons.length*100);
+  learningProgressCountEl.textContent=`${completedCount} / ${lessons.length}`;
+  learningProgressTrackEl.setAttribute("aria-valuenow",String(progressPercent));
+  learningProgressBarEl.style.width=`${progressPercent}%`;
+  if(!currentLearningLessonId){
+    const next=lessons.find(lesson=>!learningProgress.lessons[lesson.id]&&isLearningLessonUnlocked(lesson));
+    currentLearningLessonId=(next||lessons[0]||{}).id||null;
+  }
+  learningLessonListEl.replaceChildren();
+  for(const chapter of course.chapters){
+    const heading=createLearningElement("li","learning-chapter-label",chapter.title);
+    heading.setAttribute("aria-hidden","true");
+    learningLessonListEl.appendChild(heading);
+    for(const lesson of chapter.lessons){
+      const unlocked=isLearningLessonUnlocked(lesson);
+      const completed=Boolean(learningProgress.lessons[lesson.id]);
+      const button=createLearningElement("button","",lesson.title);
+      button.type="button";
+      button.disabled=!unlocked;
+      button.setAttribute("aria-current",String(lesson.id===currentLearningLessonId));
+      const state=createLearningElement("span","learning-lesson-state",
+        completed?learningText("learningCompleted"):unlocked?"":learningText("learningLocked"));
+      button.appendChild(state);
+      button.addEventListener("click",()=>{
+        currentLearningLessonId=lesson.id;
+        currentLearningExerciseId=null;
+        renderLearningHub();
+      });
+      const item=createLearningElement("li");
+      item.appendChild(button);
+      learningLessonListEl.appendChild(item);
+    }
+  }
+  if(currentLearningExerciseId){
+    renderLearningExercise();
+    return;
+  }
+  renderLearningLesson(lessons.find(lesson=>lesson.id===currentLearningLessonId)||null);
+}
+function renderLearningLesson(lesson){
+  learningLessonPanelEl.replaceChildren();
+  if(!lesson){
+    learningLessonPanelEl.appendChild(createLearningElement("p","learning-empty",learningText("learningNoLessons")));
+    return;
+  }
+  const content=createLearningElement("div","learning-lesson-content");
+  content.appendChild(createLearningElement("h3","",lesson.title));
+  content.appendChild(createLearningElement("p","learning-muted",lesson.summary));
+  const objectives=createLearningElement("div","learning-objectives");
+  objectives.appendChild(createLearningElement("strong","",learningText("learningObjectives")));
+  const objectiveList=createLearningElement("ul");
+  for(const objective of lesson.objectives) objectiveList.appendChild(createLearningElement("li","",objective));
+  objectives.appendChild(objectiveList);
+  content.appendChild(objectives);
+  for(const section of lesson.sections){
+    const block=createLearningElement("section","learning-section");
+    block.appendChild(createLearningElement("h4","",section.heading));
+    block.appendChild(createLearningElement("p","",section.body));
+    content.appendChild(block);
+  }
+  const actions=createLearningElement("div","learning-actions");
+  const exerciseComplete=hasCompletedLearningExercise(lesson);
+  if(lesson.exercise){
+    const practice=createLearningElement("button","learning-primary",learningText("learningStartPractice"));
+    practice.type="button";
+    practice.addEventListener("click",()=>startLearningExercise(lesson));
+    actions.appendChild(practice);
+  }
+  const completed=Boolean(learningProgress.lessons[lesson.id]);
+  const finish=createLearningElement("button","",completed?learningText("learningLessonComplete"):learningText("learningFinishLesson"));
+  finish.type="button";
+  finish.disabled=completed||!exerciseComplete;
+  finish.addEventListener("click",()=>completeLearningLesson(lesson));
+  actions.appendChild(finish);
+  content.appendChild(actions);
+  learningLessonPanelEl.appendChild(content);
+}
+function startLearningExercise(lesson){
+  if(!lesson.exercise) return;
+  if(!lesson.prerequisites.every(id=>Boolean(learningProgress.lessons[id]))){
+    learningLessonPanelEl.appendChild(createLearningElement("p","learning-empty",learningText("learningReadFirst")));
+    return;
+  }
+  currentLearningExerciseId=lesson.exercise.id;
+  const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
+  if(!exercise) throw new Error(`Exercise data is missing: ${currentLearningExerciseId}`);
+  selectedLearningCell={...exercise.focus};
+  selectedLearningDigit=null;
+  learningFeedback={result:"",message:""};
+  renderLearningHub();
+}
+function renderLearningExercise(){
+  const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
+  if(!exercise) throw new Error(`Exercise data is missing: ${currentLearningExerciseId}`);
+  learningLessonPanelEl.replaceChildren();
+  const view=createLearningElement("div","learning-exercise");
+  view.appendChild(createLearningElement("h3","",learningText("learningPracticeTitle")));
+  const instructionKey=exercise.type==="candidate-selection"?"learningCandidatePrompt"
+    :exercise.type==="placement"?"learningPlacementPrompt":"learningEliminationPrompt";
+  view.appendChild(createLearningElement("p","learning-exercise-instructions",learningText(instructionKey)));
+  const board=createLearningElement("div","learning-board");
+  board.setAttribute("role","grid");
+  board.setAttribute("aria-label",t("boardLabel"));
+  for(let row=0;row<9;row++){
+    for(let col=0;col<9;col++){
+      const value=exercise.grid[row][col];
+      const cell=createLearningElement("button","learning-cell",value?String(value):"");
+      cell.type="button";
+      cell.setAttribute("role","gridcell");
+      cell.setAttribute("aria-label",t("cellLabel",{
+        row:row+1,col:col+1,value:value?t("valueLabel",{value}):t("emptyCell")
+      }));
+      if(value) cell.classList.add("given");
+      if(selectedLearningCell?.row===row&&selectedLearningCell?.col===col) cell.classList.add("selected");
+      if(exercise.focus.row===row&&exercise.focus.col===col) cell.classList.add("exercise-focus");
+      cell.addEventListener("click",()=>{
+        selectedLearningCell={row,col};
+        selectedLearningDigit=null;
+        learningFeedback={result:"",message:""};
+        renderLearningExercise();
+      });
+      board.appendChild(cell);
+    }
+  }
+  view.appendChild(board);
+  const selection=createLearningElement("p","learning-muted",selectedLearningCell
+    ? `R${selectedLearningCell.row+1}C${selectedLearningCell.col+1}`
+    : learningText("learningChooseCell"));
+  view.appendChild(selection);
+  const digits=createLearningElement("div","learning-digits");
+  digits.setAttribute("aria-label",learningText("learningChooseDigit"));
+  for(let digit=1;digit<=9;digit++){
+    const button=createLearningElement("button","learning-digit",String(digit));
+    button.type="button";
+    button.setAttribute("aria-pressed",String(selectedLearningDigit===digit));
+    button.addEventListener("click",()=>{
+      selectedLearningDigit=digit;
+      learningFeedback={result:"",message:""};
+      renderLearningExercise();
+    });
+    digits.appendChild(button);
+  }
+  view.appendChild(digits);
+  const feedback=createLearningElement("p","learning-feedback",learningFeedback.message);
+  feedback.id="learningFeedback";
+  feedback.setAttribute("role","status");
+  feedback.dataset.result=learningFeedback.result;
+  view.appendChild(feedback);
+  const actions=createLearningElement("div","learning-actions");
+  const check=createLearningElement("button","learning-primary",learningText("learningCheckAnswer"));
+  check.type="button";
+  check.addEventListener("click",submitLearningAnswer);
+  actions.appendChild(check);
+  const back=createLearningElement("button","",learningText("learningBackToLesson"));
+  back.type="button";
+  back.addEventListener("click",()=>{
+    currentLearningExerciseId=null;
+    selectedLearningDigit=null;
+    renderLearningHub();
+  });
+  actions.appendChild(back);
+  view.appendChild(actions);
+  learningLessonPanelEl.appendChild(view);
+}
+function submitLearningAnswer(){
+  const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
+  if(!selectedLearningCell){
+    learningFeedback={result:"incorrect",message:learningText("learningChooseCell")};
+    renderLearningExercise();
+    return;
+  }
+  if(!selectedLearningDigit){
+    learningFeedback={result:"incorrect",message:learningText("learningChooseDigit")};
+    renderLearningExercise();
+    return;
+  }
+  const result=SudokuLearning.evaluateGuess(exercise.grid,exercise.techniqueId,{
+    ...selectedLearningCell,digit:selectedLearningDigit
+  });
+  const previous=learningProgress.exercises[exercise.id]||{attempts:0,correct:0,lastAttemptAt:null};
+  learningProgress.exercises[exercise.id]={
+    attempts:previous.attempts+1,
+    correct:previous.correct+(result.correct?1:0),
+    lastAttemptAt:new Date().toISOString()
+  };
+  const message=result.correct
+    ?learningText(exercise.type==="candidate-selection"?"learningCandidateCorrect":"learningCorrect",{reason:result.reason})
+    :`${learningText("learningTryAgain")} ${result.reason}`;
+  learningFeedback={result:result.correct?"correct":"incorrect",message};
+  renderLearningExercise();
+}
+function completeLearningLesson(lesson){
+  if(!hasCompletedLearningExercise(lesson)) return;
+  learningProgress.lessons[lesson.id]={completedAt:new Date().toISOString()};
+  const next=getLearningLessons().find(item=>!learningProgress.lessons[item.id]&&isLearningLessonUnlocked(item));
+  currentLearningLessonId=(next||lesson).id;
+  currentLearningExerciseId=null;
+  renderLearningHub();
+}
+function setCurrentAppSection(section){
+  currentAppSection=section;
+  const learning=section==="learning";
+  contentLayoutEl.classList.toggle("learning-active",learning);
+  gameModeBtn.setAttribute("aria-pressed",String(!learning));
+  learningModeBtn.setAttribute("aria-pressed",String(learning));
+  learningScreen.classList.toggle("hidden",!learning);
+  recordsPanelEl.classList.toggle("hidden",learning);
+  if(learning){
+    startScreen.classList.add("hidden");
+    activeGame.classList.add("hidden");
+    gameControls.classList.add("hidden");
+    renderLearningHub();
+  }else if(isGameActive){
+    showActiveGame();
+  }else{
+    showHome();
+  }
+}
 function saveStats(){
   localStorage.setItem("sudokuStats",JSON.stringify(gameStats));
   renderStatsUI();
@@ -1163,14 +1596,24 @@ function scoreGame(durationSeconds){
 }
 function showHome(){
   isGameActive = false;
-  startScreen.classList.remove("hidden");
+  const gameSection=currentAppSection==="game";
+  startScreen.classList.toggle("hidden",!gameSection);
   activeGame.classList.add("hidden");
   gameControls.classList.add("hidden");
+  learningScreen.classList.toggle("hidden",gameSection);
+  recordsPanelEl.classList.toggle("hidden",!gameSection);
+  gameModeBtn.setAttribute("aria-pressed",String(gameSection));
+  learningModeBtn.setAttribute("aria-pressed",String(!gameSection));
   resumeGameBtn.classList.toggle("hidden",!getUnfinishedGame());
   startGameBtn.textContent = t("startGame");
 }
 function showActiveGame(){
   isGameActive = true;
+  currentAppSection="game";
+  gameModeBtn.setAttribute("aria-pressed","true");
+  learningModeBtn.setAttribute("aria-pressed","false");
+  learningScreen.classList.add("hidden");
+  recordsPanelEl.classList.remove("hidden");
   startScreen.classList.add("hidden");
   activeGame.classList.remove("hidden");
   gameControls.classList.remove("hidden");

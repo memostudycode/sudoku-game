@@ -6,6 +6,14 @@
   const PROGRESS_STORAGE_KEY = "sudokuLearningProgress";
   const SECTION_TYPES = new Set(["concept", "reasoning", "example", "guided"]);
   const EXERCISE_TYPES = new Set(["candidate-selection", "placement", "elimination"]);
+  const TECHNIQUE_IDS = new Set([
+    "candidate-calculation",
+    "naked-single",
+    "hidden-single",
+    "naked-pair",
+    "pointing-pair",
+    "box-line-reduction"
+  ]);
 
   function deepFreeze(value) {
     if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
@@ -73,7 +81,7 @@
           if (!exercise || typeof exercise !== "object"
             || !isNonEmptyString(exercise.id)
             || !EXERCISE_TYPES.has(exercise.type)
-            || !isNonEmptyString(exercise.techniqueId)) {
+            || !TECHNIQUE_IDS.has(exercise.techniqueId)) {
             return false;
           }
         }
@@ -225,6 +233,339 @@
     return null;
   }
 
+  const EXERCISE_TEMPLATES = deepFreeze({
+    "candidate-analysis": {
+      id: "candidate-analysis",
+      type: "candidate-selection",
+      techniqueId: "candidate-calculation",
+      focus: { row: 0, col: 3 },
+      grid: [
+        "..3.56789",
+        "456789123",
+        "789..3456",
+        ".34567891",
+        "567891234",
+        "891.34567",
+        "345678912",
+        "678912345",
+        "9.2345678"
+      ]
+    },
+    "naked-single-practice": {
+      id: "naked-single-practice",
+      type: "placement",
+      techniqueId: "naked-single",
+      focus: { row: 0, col: 0 },
+      grid: [
+        ".23456789",
+        "456789123",
+        "789123456",
+        "234567891",
+        "567891234",
+        "891234567",
+        "345678912",
+        "678912345",
+        "912345678"
+      ]
+    },
+    "hidden-single-practice": {
+      id: "hidden-single-practice",
+      type: "placement",
+      techniqueId: "hidden-single",
+      focus: { row: 0, col: 0 },
+      grid: [
+        "....56789",
+        ".56789123",
+        "789123456",
+        "234567891",
+        "567891234",
+        "891234567",
+        "345678912",
+        "678912345",
+        "912345678"
+      ]
+    },
+    "naked-pair-practice": {
+      id: "naked-pair-practice",
+      type: "elimination",
+      techniqueId: "naked-pair",
+      focus: { row: 0, col: 3 },
+      grid: [
+        "..3.56789",
+        "456789123",
+        "789..3456",
+        ".34567891",
+        "567891234",
+        "891.34567",
+        "345678912",
+        "678912345",
+        "9.2345678"
+      ]
+    },
+    "pointing-pairs-practice": {
+      id: "pointing-pairs-practice",
+      type: "elimination",
+      techniqueId: "pointing-pair",
+      focus: { row: 0, col: 3 },
+      grid: [
+        "..3.56789",
+        "456789123",
+        "78..23456",
+        "234567891",
+        "567891234",
+        "891234567",
+        "345678912",
+        "678912345",
+        "9.2345678"
+      ]
+    },
+    "box-line-reduction-practice": {
+      id: "box-line-reduction-practice",
+      type: "elimination",
+      techniqueId: "box-line-reduction",
+      focus: { row: 1, col: 1 },
+      grid: [
+        "..3456789",
+        "4.6789.23",
+        "789123456",
+        "234567891",
+        "567891234",
+        "891234567",
+        "345678912",
+        "678912345",
+        "9.2345678"
+      ]
+    }
+  });
+
+  function parseGrid(rows) {
+    return rows.map(row => Array.from(row, value => value === "." ? 0 : Number(value)));
+  }
+
+  function assertValidGrid(grid) {
+    if (!Array.isArray(grid) || grid.length !== 9
+      || grid.some(row => !Array.isArray(row) || row.length !== 9
+        || row.some(value => !Number.isInteger(value) || value < 0 || value > 9))) {
+      throw new TypeError("A Sudoku grid must be a 9 by 9 array of digits from 0 to 9.");
+    }
+    for (let row = 0; row < 9; row++) {
+      for (let col = 0; col < 9; col++) {
+        const digit = grid[row][col];
+        if (digit === 0) continue;
+        if (grid[row].some((value, index) => index !== col && value === digit)
+          || grid.some((values, index) => index !== row && values[col] === digit)) {
+          throw new Error("The Sudoku grid contains a row or column conflict.");
+        }
+        const boxRow = Math.floor(row / 3) * 3;
+        const boxCol = Math.floor(col / 3) * 3;
+        for (let otherRow = boxRow; otherRow < boxRow + 3; otherRow++) {
+          for (let otherCol = boxCol; otherCol < boxCol + 3; otherCol++) {
+            if ((otherRow !== row || otherCol !== col) && grid[otherRow][otherCol] === digit) {
+              throw new Error("The Sudoku grid contains a box conflict.");
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function candidateDigits(grid, row, col) {
+    assertValidGrid(grid);
+    if (!Number.isInteger(row) || row < 0 || row > 8
+      || !Number.isInteger(col) || col < 0 || col > 8) {
+      throw new RangeError("Cell coordinates must be between 0 and 8.");
+    }
+    if (grid[row][col] !== 0) return [];
+
+    const unavailable = new Set(grid[row]);
+    for (let index = 0; index < 9; index++) unavailable.add(grid[index][col]);
+    const boxRow = Math.floor(row / 3) * 3;
+    const boxCol = Math.floor(col / 3) * 3;
+    for (let r = boxRow; r < boxRow + 3; r++) {
+      for (let c = boxCol; c < boxCol + 3; c++) unavailable.add(grid[r][c]);
+    }
+    unavailable.delete(0);
+    return Array.from({ length: 9 }, (_, index) => index + 1)
+      .filter(digit => !unavailable.has(digit));
+  }
+
+  function getUnits() {
+    const units = [];
+    for (let row = 0; row < 9; row++) {
+      units.push({ type: "row", index: row, cells: Array.from({ length: 9 }, (_, col) => ({ row, col })) });
+    }
+    for (let col = 0; col < 9; col++) {
+      units.push({ type: "column", index: col, cells: Array.from({ length: 9 }, (_, row) => ({ row, col })) });
+    }
+    for (let boxRow = 0; boxRow < 3; boxRow++) {
+      for (let boxCol = 0; boxCol < 3; boxCol++) {
+        const cells = [];
+        for (let row = boxRow * 3; row < boxRow * 3 + 3; row++) {
+          for (let col = boxCol * 3; col < boxCol * 3 + 3; col++) cells.push({ row, col });
+        }
+        units.push({ type: "box", index: boxRow * 3 + boxCol, cells });
+      }
+    }
+    return units;
+  }
+
+  const UNITS = getUnits();
+
+  function findDeductions(grid, techniqueId) {
+    assertValidGrid(grid);
+    if (!TECHNIQUE_IDS.has(techniqueId) || techniqueId === "candidate-calculation") {
+      throw new RangeError(`Unsupported deduction technique: ${techniqueId}`);
+    }
+    const candidates = grid.map((row, rowIndex) => row.map((_, colIndex) =>
+      candidateDigits(grid, rowIndex, colIndex)));
+    const deductions = [];
+    const add = (kind, row, col, digit, reason) => {
+      deductions.push({ kind, row, col, digit, techniqueId, reason });
+    };
+
+    if (techniqueId === "naked-single") {
+      for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+          if (candidates[row][col].length === 1) {
+            add("placement", row, col, candidates[row][col][0],
+              `Cell R${row + 1}C${col + 1} has only one candidate.`);
+          }
+        }
+      }
+    }
+
+    if (techniqueId === "hidden-single") {
+      for (const unit of UNITS) {
+        for (let digit = 1; digit <= 9; digit++) {
+          const positions = unit.cells.filter(({ row, col }) => candidates[row][col].includes(digit));
+          if (positions.length === 1) {
+            const { row, col } = positions[0];
+            add("placement", row, col, digit,
+              `Digit ${digit} has only one possible location in this ${unit.type}.`);
+          }
+        }
+      }
+    }
+
+    if (techniqueId === "naked-pair") {
+      for (const unit of UNITS) {
+        const pairs = new Map();
+        for (const cell of unit.cells) {
+          const values = candidates[cell.row][cell.col];
+          if (values.length !== 2) continue;
+          const key = values.join(",");
+          if (!pairs.has(key)) pairs.set(key, []);
+          pairs.get(key).push(cell);
+        }
+        for (const [digits, cells] of pairs) {
+          if (cells.length !== 2) continue;
+          const pairDigits = digits.split(",").map(Number);
+          for (const cell of unit.cells) {
+            if (cells.some(pairCell => pairCell.row === cell.row && pairCell.col === cell.col)) continue;
+            for (const digit of pairDigits) {
+              if (candidates[cell.row][cell.col].includes(digit)) {
+                add("elimination", cell.row, cell.col, digit,
+                  `The pair ${pairDigits.join(" and ")} reserves both digits in this ${unit.type}.`);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (techniqueId === "pointing-pair") {
+      for (const unit of UNITS.filter(item => item.type === "box")) {
+        for (let digit = 1; digit <= 9; digit++) {
+          const positions = unit.cells.filter(({ row, col }) => candidates[row][col].includes(digit));
+          if (positions.length < 2) continue;
+          const sameRow = positions.every(cell => cell.row === positions[0].row);
+          const sameCol = positions.every(cell => cell.col === positions[0].col);
+          const lines = [];
+          if (sameRow) lines.push({ type: "row", index: positions[0].row });
+          if (sameCol) lines.push({ type: "column", index: positions[0].col });
+          for (const line of lines) {
+            const outside = UNITS.find(item => item.type === line.type && item.index === line.index);
+            for (const cell of outside.cells) {
+              const inBox = unit.cells.some(boxCell => boxCell.row === cell.row && boxCell.col === cell.col);
+              if (!inBox && candidates[cell.row][cell.col].includes(digit)) {
+                add("elimination", cell.row, cell.col, digit,
+                  `This box confines ${digit} to the same ${line.type}.`);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (techniqueId === "box-line-reduction") {
+      for (const unit of UNITS.filter(item => item.type === "row" || item.type === "column")) {
+        for (let digit = 1; digit <= 9; digit++) {
+          const positions = unit.cells.filter(({ row, col }) => candidates[row][col].includes(digit));
+          if (positions.length < 2) continue;
+          const boxRow = Math.floor(positions[0].row / 3);
+          const boxCol = Math.floor(positions[0].col / 3);
+          if (!positions.every(cell =>
+            Math.floor(cell.row / 3) === boxRow && Math.floor(cell.col / 3) === boxCol)) continue;
+
+          const box = UNITS.find(item => item.type === "box" && item.index === boxRow * 3 + boxCol);
+          for (const cell of box.cells) {
+            if (unit.cells.some(lineCell => lineCell.row === cell.row && lineCell.col === cell.col)) continue;
+            if (candidates[cell.row][cell.col].includes(digit)) {
+              add("elimination", cell.row, cell.col, digit,
+                `This ${unit.type} confines ${digit} to the intersecting box.`);
+            }
+          }
+        }
+      }
+    }
+
+    return deductions;
+  }
+
+  function evaluateGuess(grid, techniqueId, guess) {
+    assertValidGrid(grid);
+    if (!guess || !Number.isInteger(guess.row) || !Number.isInteger(guess.col)
+      || !Number.isInteger(guess.digit) || guess.digit < 1 || guess.digit > 9) {
+      throw new TypeError("A learning answer must include a cell and a digit from 1 to 9.");
+    }
+    if (guess.row < 0 || guess.row > 8 || guess.col < 0 || guess.col > 8
+      || grid[guess.row][guess.col] !== 0) {
+      return { correct: false, reason: "Choose an empty cell." };
+    }
+
+    if (techniqueId === "candidate-calculation") {
+      const candidates = candidateDigits(grid, guess.row, guess.col);
+      return candidates.includes(guess.digit)
+        ? { correct: true, reason: `Candidate ${guess.digit} is not ruled out in this cell.`, candidates }
+        : { correct: false, reason: `Candidate ${guess.digit} is ruled out by the row, column, or box.`, candidates };
+    }
+
+    const deductions = findDeductions(grid, techniqueId);
+    const match = deductions.find(action => action.row === guess.row
+      && action.col === guess.col && action.digit === guess.digit);
+    if (match) return { correct: true, reason: match.reason, action: match };
+
+    const candidates = candidateDigits(grid, guess.row, guess.col);
+    if (techniqueId === "naked-single" || techniqueId === "hidden-single") {
+      return candidates.includes(guess.digit)
+        ? { correct: false, reason: "That digit fits the Sudoku rules, but this technique has not proved it belongs here." }
+        : { correct: false, reason: `Candidate ${guess.digit} is ruled out by the row, column, or box.` };
+    }
+    return candidates.includes(guess.digit)
+      ? { correct: false, reason: `Candidate ${guess.digit} is possible, but the selected pattern does not prove it can be eliminated.` }
+      : { correct: false, reason: `Candidate ${guess.digit} is already ruled out; choose a current candidate.` };
+  }
+
+  function getExercise(exerciseId) {
+    const template = EXERCISE_TEMPLATES[exerciseId];
+    if (!template) return null;
+    return {
+      ...template,
+      grid: parseGrid(template.grid),
+      focus: { ...template.focus }
+    };
+  }
+
   function createEmptyProgress() {
     return {
       schemaVersion: PROGRESS_SCHEMA_VERSION,
@@ -301,6 +642,10 @@
     PROGRESS_STORAGE_KEY,
     getCourse,
     getLesson,
+    getExercise,
+    candidateDigits,
+    findDeductions,
+    evaluateGuess,
     validateCourse,
     createEmptyProgress,
     validateProgress,
