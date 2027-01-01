@@ -1,0 +1,6 @@
+node_modules/
+.env*
+!.env.example
+cloud-config.js
+supabase/.temp/
+supabase/.branches/
