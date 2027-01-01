@@ -1,5 +1,11 @@
 # Local-first persistence
 
+## Sync contract
+
+After authentication, Account & data → Copy guest progress explicitly merges the guest snapshot and retains the guest namespace and `guestBackup`. Each device keeps the latest pending per-key state, retries on focus/online and polls (5–30 seconds, backoff up to 60 seconds). New records and events use random `syncId`; legacy IDs use canonical content excluding local sequence numbers. Exact duplicates in legacy snapshots are indistinguishable. Merging rebuilds contiguous event IDs and achievement references. Counters use maxima and available event totals; old aggregate-only attempts cannot always be reconstructed. Settings use client clocks (keep them synchronized). Only changed groups and unseen events/records are sent, with a compare-and-swap revision; stale writers re-read before retry. Whole-history reads suit modest personal datasets; paginate before scaling.
+
+`boardVersion` tracks the observed cloud board, including completion tombstones. Divergent pending versions use `boardConflict` and require an explicit choice; `boardBackup` retains the last displaced version. Exit play before resolving. A network failure never clears pending markers. Local replacement does not delete immutable cloud history. One active tab per device is recommended; browser storage does not coordinate concurrent editors.
+
 ## Cloud build (Node 24)
 
 Unbuilt checkout works as a guest. Run `npm ci`, copy `.env.example` to `.env` with the development URL and **publishable** key only, then `npm run build`. Deploy only `dist/` via HTTPS, serving index.html at `/app` and scripts alongside it. Enable email/password and Confirm Email in Supabase, configure Site URL and allow the exact `/app` callback for confirmation and recovery. Configure SMTP for delivery. The bundled SDK handles email callbacks, refresh, session persistence and local-scope sign-out. A first successful session creates a default username; rename from Account & data (3–32 lowercase letters, digits or underscores). `platformAccount` selects the offline namespace; `passwordRecovery` is a one-shot UI flag. Signing out switches to guest and retains private local copies for offline recovery. Use a trusted device: same-origin JS and anyone with browser storage access can read these copies. Never publish `.env`, admin tokens or database URLs.
