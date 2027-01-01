@@ -851,6 +851,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 
 <script src="puzzle-engines.js"></script>
 <script src="nonogram-engine.js"></script>
+<script src="storage.js"></script>
 <script src="learning.js"></script>
 <script>
 const translations = {
@@ -1298,9 +1299,10 @@ function learningText(key, values = {}) {
 
 const LANGUAGE_KEY = "sudokuLanguage";
 const THEME_KEY = "sudokuTheme";
-let currentLanguage = ["en","zh-CN","ja","ko"].includes(localStorage.getItem(LANGUAGE_KEY))
-  ? localStorage.getItem(LANGUAGE_KEY) : "en";
-let currentTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+const appStorage = SudokuStorage.local;
+let currentLanguage = ["en","zh-CN","ja","ko"].includes(appStorage.getItem(LANGUAGE_KEY))
+  ? appStorage.getItem(LANGUAGE_KEY) : "en";
+let currentTheme = appStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
 function t(key, values = {}) {
   return (translations[currentLanguage][key] || translations.en[key] || key)
     .replace(/\{(\w+)\}/g,(_,name)=>values[name] ?? "");
@@ -1489,7 +1491,7 @@ let lastTutorAnswer = null;
 // 历史统计 & 未完成对局缓存
 function readLocalJson(key,fallback){
   try{
-    const value = JSON.parse(localStorage.getItem(key));
+    const value = JSON.parse(appStorage.getItem(key));
     return value ?? fallback;
   }catch(error){
     console.warn(`Could not read saved ${key}.`,error);
@@ -1579,12 +1581,12 @@ learningOverviewButtonEl.addEventListener("click",()=>{
 
 document.getElementById("languageSelect").addEventListener("change",event=>{
   currentLanguage = event.target.value;
-  localStorage.setItem(LANGUAGE_KEY,currentLanguage);
+  appStorage.setItem(LANGUAGE_KEY,currentLanguage);
   updateLanguage();
 });
 document.getElementById("themeSwitch").addEventListener("click",()=>{
   currentTheme = currentTheme === "dark" ? "light" : "dark";
-  localStorage.setItem(THEME_KEY,currentTheme);
+  appStorage.setItem(THEME_KEY,currentTheme);
   updateThemeUI();
 });
 startGameBtn.addEventListener("click",startFreshGame);
@@ -2618,11 +2620,11 @@ function setCurrentAppSection(section){
   }
 }
 function saveStats(){
-  localStorage.setItem("sudokuStats",JSON.stringify(gameStats));
+  appStorage.setItem("sudokuStats",JSON.stringify(gameStats));
   renderStatsUI();
 }
 function saveGameRecords(){
-  localStorage.setItem("sudokuGameRecords",JSON.stringify(gameRecords));
+  appStorage.setItem("sudokuGameRecords",JSON.stringify(gameRecords));
   renderStatsUI();
 }
 function scoreGame(durationSeconds){
@@ -2910,13 +2912,13 @@ function saveUnfinishedGame(){
     historyStack,
     totalElapsedSeconds:getTotalElapsedSeconds()
   };
-  localStorage.setItem(SAVE_GAME_KEY, JSON.stringify(saveObj));
+  appStorage.setItem(SAVE_GAME_KEY, JSON.stringify(saveObj));
 }
 function clearUnfinishedGame(){
-  localStorage.removeItem(SAVE_GAME_KEY);
+  appStorage.removeItem(SAVE_GAME_KEY);
 }
 function getUnfinishedGame(){
-  const raw = localStorage.getItem(SAVE_GAME_KEY);
+  const raw = appStorage.getItem(SAVE_GAME_KEY);
   if(!raw) return null;
   try{
     const saved = JSON.parse(raw);

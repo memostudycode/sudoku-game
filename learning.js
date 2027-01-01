@@ -937,7 +937,7 @@
   }
 
   function createTrainingProgressRepository(storage) {
-    const target = storage === undefined ? globalThis.localStorage : storage;
+    const target = storage === undefined ? globalThis.SudokuStorage.local : storage;
     if (!target || typeof target.getItem !== "function" || typeof target.setItem !== "function") {
       throw new TypeError("Training progress storage must provide getItem and setItem.");
     }
@@ -1207,7 +1207,7 @@
   }
 
   function createHistoryRepository(storage) {
-    const target = storage === undefined ? globalThis.localStorage : storage;
+    const target = storage === undefined ? globalThis.SudokuStorage.local : storage;
     if (!target || typeof target.getItem !== "function" || typeof target.setItem !== "function") {
       throw new TypeError("Learning history storage must provide getItem and setItem.");
     }
@@ -1512,7 +1512,7 @@
   }
 
   function createProgressRepository(storage) {
-    const target = storage === undefined ? globalThis.localStorage : storage;
+    const target = storage === undefined ? globalThis.SudokuStorage.local : storage;
     if (!target || typeof target.getItem !== "function" || typeof target.setItem !== "function") {
       throw new TypeError("Learning progress storage must provide getItem and setItem.");
     }
