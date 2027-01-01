@@ -392,6 +392,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .learning-progress strong{color:var(--text);font-size:16px}
 .learning-progress-track{height:8px;flex:1;overflow:hidden;border-radius:99px;background:var(--surface-soft)}
 .learning-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .2s ease}
+.learning-storage-notice{margin:-5px 0 14px;padding:10px 12px;border-radius:10px;background:var(--error-bg);color:var(--error-text);font-size:13px;line-height:1.45}
 .learning-columns{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:16px;align-items:start}
 .learning-card{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
 .learning-card h3{margin-bottom:8px;font-size:17px}
@@ -761,6 +762,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
             </div>
           </div>
         </div>
+        <p class="learning-storage-notice hidden" id="learningStorageNotice" role="status" aria-live="polite"></p>
         <div class="learning-columns">
           <section class="learning-card" aria-labelledby="learningPathHeading">
             <h3 id="learningPathHeading"></h3>
@@ -1172,6 +1174,8 @@ let totalElapsedSeconds = 0;
 let gameRecords = [];
 let currentAppSection = "game";
 let learningProgress = SudokuLearning.createEmptyProgress();
+let learningProgressRepository = null;
+let learningStorageError = null;
 let currentLearningLessonId = null;
 let currentLearningExerciseId = null;
 let selectedLearningCell = null;
@@ -1251,6 +1255,7 @@ const learningPathHeadingEl = document.getElementById("learningPathHeading");
 const learningPathSummaryEl = document.getElementById("learningPathSummary");
 const learningLessonListEl = document.getElementById("learningLessonList");
 const learningLessonPanelEl = document.getElementById("learningLessonPanel");
+const learningStorageNoticeEl = document.getElementById("learningStorageNotice");
 const contentLayoutEl = document.getElementById("contentLayout");
 
 helpButton.addEventListener("click",()=>{
@@ -1356,6 +1361,8 @@ function renderLearningHub(){
   if(!course) throw new Error("The Sudoku Fundamentals learning path is unavailable.");
   learningTitleEl.textContent=learningText("learningTitle");
   learningDescriptionEl.textContent=learningText("learningDescription");
+  learningStorageNoticeEl.classList.toggle("hidden",!learningStorageError);
+  learningStorageNoticeEl.textContent=learningStorageError?learningText("learningSaveError"):"";
   learningPathHeadingEl.textContent=course.title;
   learningPathSummaryEl.textContent=course.description;
   const lessons=getLearningLessons();
@@ -1545,6 +1552,7 @@ function submitLearningAnswer(){
     correct:previous.correct+(result.correct?1:0),
     lastAttemptAt:new Date().toISOString()
   };
+  persistLearningProgress();
   const message=result.correct
     ?learningText(exercise.type==="candidate-selection"?"learningCandidateCorrect":"learningCorrect",{reason:result.reason})
     :`${learningText("learningTryAgain")} ${result.reason}`;
@@ -1554,10 +1562,30 @@ function submitLearningAnswer(){
 function completeLearningLesson(lesson){
   if(!hasCompletedLearningExercise(lesson)) return;
   learningProgress.lessons[lesson.id]={completedAt:new Date().toISOString()};
+  persistLearningProgress();
   const next=getLearningLessons().find(item=>!learningProgress.lessons[item.id]&&isLearningLessonUnlocked(item));
   currentLearningLessonId=(next||lesson).id;
   currentLearningExerciseId=null;
   renderLearningHub();
+}
+function persistLearningProgress(){
+  if(learningStorageError||!learningProgressRepository){
+    learningStorageNoticeEl.classList.remove("hidden");
+    learningStorageNoticeEl.textContent=learningText("learningSaveError");
+    return false;
+  }
+  try{
+    learningProgress=learningProgressRepository.save(learningProgress);
+    learningStorageNoticeEl.classList.add("hidden");
+    learningStorageNoticeEl.textContent="";
+    return true;
+  }catch(error){
+    learningStorageError=error;
+    console.error("Could not save Sudoku learning progress.",error);
+    learningStorageNoticeEl.classList.remove("hidden");
+    learningStorageNoticeEl.textContent=learningText("learningSaveError");
+    return false;
+  }
 }
 function setCurrentAppSection(section){
   currentAppSection=section;
@@ -2239,6 +2267,14 @@ restartBtn.addEventListener("click",()=>{
 
 // 初始化
 function initGame(){
+  try{
+    learningProgressRepository=SudokuLearning.createProgressRepository();
+    learningProgress=learningProgressRepository.load();
+  }catch(error){
+    learningStorageError=error;
+    learningProgress=SudokuLearning.createEmptyProgress();
+    console.error("Could not load Sudoku learning progress.",error);
+  }
   updateLanguage();
   const unfinished = getUnfinishedGame();
   if(unfinished){
