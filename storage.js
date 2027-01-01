@@ -25,6 +25,10 @@
       } catch (error) {
         memory.set(key, value);
         status.error = error;
+        if (typeof document !== 'undefined') {
+          const notice = document.getElementById('dataStatus');
+          if (notice) notice.textContent = 'Local save failed. Export before leaving.';
+        }
         return false;
       }
       return true;
@@ -33,7 +37,8 @@
       if (!keys.includes(key)) throw new TypeError('Unknown application key');
       if (read(key) === value) return;
       const saved = write(key, value);
-      write('pending:' + key, String(Date.now()));
+      const pending = 'pending:' + key;
+      write(pending,String(Math.max(Date.now(),Number(read(pending))+1)));
       return saved;
     }
     return {account, status, getItem: read, setItem: change, removeItem: key => change(key, null),

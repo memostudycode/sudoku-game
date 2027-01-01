@@ -28,7 +28,8 @@
     const changes = {};
     if (Object.keys(preferences).length) changes.preferences = preferences;
     const progress = pick(next,[stats,learning,training]);
-    if (!equal(progress,cloud.progress)) changes.progress = progress;
+    const delta = Object.fromEntries(Object.entries(progress).filter(([k,v]) => !equal(v,cloud.progress[k])));
+    if (Object.keys(delta).length) changes.progress = delta;
     const records = additions(next[games] || [],cloud.records);
     const events = additions(next[history]?.events || [],cloud.events);
     if (records.length) changes.records = records;
@@ -63,9 +64,6 @@
     });
     if (conflict) {
       store.metadata('boardConflict',JSON.stringify(cloud.active));
-    } else {
-      store.metadata('boardConflict',null);
-      store.metadata('boardVersion',String('active' in changes ? revision : version));
     }
     // Never install an old response over gameplay that continued during the write.
     const now = B.snapshot(store);
@@ -75,6 +73,10 @@
     }
     if (isPlaying() && !equal(now[active],next[active])) throw Error('Game in progress');
     B.apply(store,next,false);
+    if (!conflict && (equal(before[active],now[active]) || 'active' in changes)) {
+      store.metadata('boardConflict',null);
+      store.metadata('boardVersion',String('active' in changes ? revision : version));
+    }
     for (const [key,stamp] of pending) {
       if (key === active && conflict) continue;
       if (equal(before[key],now[key]) && stamp === store.getItem('pending:'+key)) store.metadata('pending:'+key,null);

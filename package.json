@@ -1,8 +1,12 @@
 {
   "private": true,
-  "scripts": {"test":"node --test", "build":"node build.js"},
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.js"
+  },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4"
+    "@electric-sql/pglite": "^0.6.4",
+    "playwright-core": "^1.66.1"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

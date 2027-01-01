@@ -1,5 +1,13 @@
 # Local-first persistence
 
+## Release checklist and evidence
+
+1. Review the stacked PRs in order, retaining their branches until dependents have been retargeted. Test the tip as a unit. `npm ci`, `npm test` (21 passing), `node browser-smoke.js` (one passing Edge test; set `BROWSER_CHANNEL=chrome` to use an installed Chrome). The browser test uses the real SDK with simulated HTTP responses and a disposable browser. It checks guest offline reload, solution opt-in, signup, sign-in, recovery request, password update, offline account edits and sign-out. A placeholder cloud build was also tested.
+2. Run both SQL files in filename order in an isolated Supabase development environment after review. With the CLI, link only the approved project (`supabase link --project-ref <ref>`), inspect `supabase db push --dry-run` and check for existing objects and migration history before `supabase db push`. Never apply unrelated pending migrations. No hosted schema changes have been made.
+3. Configure Auth and build as below. Use a dedicated origin, with `/app` rewritten to `/index.html`, `/index.html` and all static scripts accessible directly. `offline.js` caches the app shell after a successful online visit. Change the cache version when shipping changes to cached assets. The new account and import controls use English labels.
+4. Before production, verify real confirmation and reset email delivery and callbacks, session refresh and logout. With two staging accounts, verify each sees only its own rows and owner mismatch writes fail. With two devices on one test account, import guest progress and compare lessons, achievements, attempts, settings and private board after reconnect. Export JSON, then exercise account deletion only on disposable staging fixtures via authorized Auth administration. Verify cascades, sign out and clear test browser site data separately. No self-service deletion endpoint is exposed. These hosted checks remain outstanding.
+5. Production deployment and final merges require owner action. To disable cloud features, serve the unconfigured static application and invalidate the shell cache; preserve device data and database rows. Re-enable the configured build to regain access to scoped data.
+
 ## Sync contract
 
 After authentication, Account & data → Copy guest progress explicitly merges the guest snapshot and retains the guest namespace and `guestBackup`. Each device keeps the latest pending per-key state, retries on focus/online and polls (5–30 seconds, backoff up to 60 seconds). New records and events use random `syncId`; legacy IDs use canonical content excluding local sequence numbers. Exact duplicates in legacy snapshots are indistinguishable. Merging rebuilds contiguous event IDs and achievement references. Counters use maxima and available event totals; old aggregate-only attempts cannot always be reconstructed. Settings use client clocks (keep them synchronized). Only changed groups and unseen events/records are sent, with a compare-and-swap revision; stale writers re-read before retry. Whole-history reads suit modest personal datasets; paginate before scaling.
@@ -13,6 +21,8 @@ Unbuilt checkout works as a guest. Run `npm ci`, copy `.env.example` to `.env` w
 ## Database boundary
 
 Review `supabase/migrations/202701010001_platform.sql` against a fresh development project. `profiles` contains only a unique lowercase handle and auth UUID; it is owner-readable until public discovery is approved. Email and password stay in Auth. Other tables have authenticated owner SELECT only. Composite primary keys index per-owner lookups and prevent duplicate immutable rows. `read_platform` runs under RLS. `write_platform` uses a locked per-owner revision, explicit auth.uid() check, qualified names and fixed empty search path. Restrict execution to authenticated users. Never use client records for rankings. Deleting an Auth user cascades through all tables; device backups are independent. `npm ci` then `node --test` runs PostgreSQL via PGlite with stand-in auth roles; repeat in staging with real JWTs before rollout.
+
+## Storage inventory
 
 Eight application keys (the seven-key count was a typo). `index.html` owns `sudokuLanguage` and `sudokuTheme` (plain strings), `sudokuStats` (aggregate JSON), `sudokuGameRecords` (JSON list) and `sudokuUnfinishedGame` (private JSON including solution and undo boards). `learning.js` owns `sudokuLearningProgress`, `sudokuTrainingProgress` and `sudoHistory` (schema-versioned JSON, validated by their repositories). Engines never access storage.
 
