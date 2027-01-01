@@ -853,6 +853,21 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <dialog id="dataDialog" aria-label="Account and data">
   <form method="dialog"><button>Close</button></form>
   <p id="dataStatus" role="status"></p>
+  <section id="accountControls" hidden>
+    <p id="authStatus" role="status"></p>
+    <form id="credentials">
+      <label>Email <input type="email" id="accountEmail" autocomplete="email" required></label>
+      <label>Password <input type="password" id="accountPassword" autocomplete="current-password" required minlength="8"></label>
+      <button value="login">Sign in</button><button value="register">Register</button>
+      <button value="reset" formnovalidate>Send password reset</button>
+    </form>
+    <div id="signedIn" hidden>
+      <label>Username <input id="accountName" maxlength="32"></label><button id="rename">Save name</button>
+      <label>New password <input type="password" autocomplete="new-password" id="newPassword"></label>
+      <button id="updatePassword">Change password</button>
+      <button id="logout">Sign out</button>
+    </div>
+  </section>
   <p>Private JSON backup (unencrypted)</p>
   <label><input id="includeGame" type="checkbox"> Include unfinished puzzle and solution</label>
   <button id="backupBtn">Export JSON</button>
@@ -863,6 +878,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <script src="puzzle-engines.js"></script>
 <script src="nonogram-engine.js"></script>
 <script src="storage.js"></script>
+<script src="cloud-config.js"></script>
+<script src="auth.js"></script>
 <script src="learning.js"></script>
 <script src="backup.js"></script>
 <script>

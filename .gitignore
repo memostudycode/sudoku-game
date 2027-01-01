@@ -1,6 +1,6 @@
 node_modules/
 .env*
 !.env.example
-cloud-config.js
+dist/
 supabase/.temp/
 supabase/.branches/
