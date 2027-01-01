@@ -566,6 +566,51 @@
     };
   }
 
+  function createTutorContext({ courseId = COURSE.id, lessonId, exerciseId = null, grid = null,
+    progress = createEmptyProgress() } = {}) {
+    const course = getCourse(courseId);
+    const lesson = getLesson(lessonId);
+    if (!course || !lesson) throw new RangeError("Tutor context requires a known course and lesson.");
+    if (!validateProgress(progress)) throw new TypeError("Tutor context progress does not match the current schema.");
+
+    const exercise = exerciseId ? getExercise(exerciseId) : null;
+    if (exerciseId && (!exercise || lesson.exercise?.id !== exercise.id)) {
+      throw new RangeError("Tutor context exercise does not belong to the selected lesson.");
+    }
+    let puzzle = null;
+    if (grid !== null) {
+      assertValidGrid(grid);
+      puzzle = {
+        grid: grid.map(row => [...row]),
+        candidates: grid.map((row, rowIndex) => row.map((_, colIndex) =>
+          candidateDigits(grid, rowIndex, colIndex)))
+      };
+    }
+
+    const exerciseProgress = exerciseId
+      ? progress.exercises[exerciseId] || { attempts: 0, correct: 0, lastAttemptAt: null }
+      : null;
+    return deepFreeze({
+      schemaVersion: 1,
+      path: { id: course.id, title: course.title },
+      lesson: {
+        id: lesson.id,
+        title: lesson.title,
+        objectives: [...lesson.objectives],
+        completed: Boolean(progress.lessons[lesson.id])
+      },
+      completedLessonIds: Object.keys(progress.lessons),
+      exercise: exercise ? {
+        id: exercise.id,
+        type: exercise.type,
+        techniqueId: exercise.techniqueId,
+        attempts: exerciseProgress.attempts,
+        correct: exerciseProgress.correct
+      } : null,
+      puzzle
+    });
+  }
+
   function createEmptyProgress() {
     return {
       schemaVersion: PROGRESS_SCHEMA_VERSION,
@@ -643,6 +688,7 @@
     getCourse,
     getLesson,
     getExercise,
+    createTutorContext,
     candidateDigits,
     findDeductions,
     evaluateGuess,

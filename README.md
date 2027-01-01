@@ -1,5 +1,5 @@
 # Sudoku‑Web
-> Pure‑frontend infinite‑generation Sudoku puzzle web app. Zero backend, single‑file, deployable on GitHub Pages.
+> Pure‑frontend infinite‑generation Sudoku puzzle web app. Zero backend, static files, deployable on GitHub Pages.
 
 [📰 Latest Project Updates](./NEWS.md)
 
@@ -34,24 +34,29 @@ Game progress, fastest record, total plays and unfinished game state persist via
 - Separate game and records panels; the page opens in an unstarted state, without generating a puzzle
 - Completion history, duration, mode, and score saved persistently in browser `localStorage` without an automatic record limit
 - Theme-matched PNG export of the records panel (no PDF or server-side features)
-- Interface available in English, Simplified Chinese, Japanese, and Korean
+- Sudoku and Learning Mode controls available in English, Simplified Chinese, Japanese, and Korean; the first lesson collection is currently in English
 - Persistent light and dark themes
+- Learning Mode with a structured Sudoku Fundamentals path and seven lessons
+- Guided practice for candidates, singles, Naked Pairs, Pointing Pairs, and Box-Line Reduction
+- Technique-aware feedback that distinguishes a legal move from a logically proven move
+- Local learning progress, exercise attempts, recommendations, and recent completions
+- A structured context interface for future optional tutoring; no AI provider or network call is required
 - Responsive, high-contrast Sudoku grid with clearer 3×3 box separators
 - Accessible quick guide available from the `?` help button
 - Keyboard navigation and number entry on the Sudoku grid
 - Row / column / 3×3 box cell highlight
 - Fully responsive layout (desktop & mobile)
-- Zero dependencies, single HTML file, ready for GitHub Pages
+- Zero runtime dependencies; static files are ready for GitHub Pages
 
 ## 🚀 Quick Start
 ### Local run
-1. Copy the complete HTML source and save as `index.html`
-2. Open it with any modern browser.
-> No npm, no build tools, no server required.
+1. Download or clone the repository, keeping `index.html` and `learning.js` together.
+2. Open `index.html` with any modern browser.
+> No npm, build tools, or server are required for normal use.
 
 ### GitHub Pages Deployment
 1. Create repository on GitHub.
-2. Put `index.html` in repository root.
+2. Put `index.html` and `learning.js` in the repository root.
 3. Go to repo → **Settings → Pages**
 4. Source: `Deploy from a branch`; select `main` branch, folder `/ (root)`
 5. Save, wait for deployment, your Sudoku website is live.
@@ -81,7 +86,8 @@ Use the language selector to switch the interface between English, Simplified Ch
 - Click `?` / **How to play** for a translated guide to the controls and game rules. Press `Escape` to close it.
 
 ### Persistent Behaviour
-- Unfinished game auto‑saved to browser localStorage.
+- Unfinished games, game records, settings, and learning progress are saved in this browser's `localStorage`.
+- Learning Mode records completed lessons and exercise attempts locally. No account or backend is required.
 - Exit a game at any time; it is saved and can be resumed from the start screen.
 - Re-open page starts at the unstarted screen; continue a saved game or start a new one.
 - Every completed game is appended to browser-local history with its mode, difficulty, duration, mistakes, hints, completion date, and score.
@@ -101,6 +107,18 @@ Use the language selector to switch the interface between English, Simplified Ch
 > Higher difficulty (Master / Extreme) brings heavier computation; tiny browser freeze during generation is expected.
 
 ## 📂 Project Structure
-sudoku‑web/
+```text
+sudoku-game/
+├── index.html        # Sudoku game and Learning Mode interface
+├── learning.js       # Learning content model, progress storage, and deduction engine
+├── learning.test.js  # Dependency-free tests for learning logic and persistence
+├── LICENSE
+├── NEWS.md
+└── README.md
+```
 
-└── index.html # All source: HTML + CSS + JS
+### Learning engine tests
+With Node.js installed, run the focused logic and storage tests:
+```sh
+node --test learning.test.js
+```
