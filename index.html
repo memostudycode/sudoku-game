@@ -455,6 +455,17 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .learning-tutor-actions button:disabled{cursor:not-allowed;opacity:.55}
 .learning-tutor-response{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .learning-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,380px);aspect-ratio:1;border:2px solid var(--box-line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.nonogram-layout{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,390px);overflow:auto}
+.nonogram-board{display:grid;grid-template-columns:56px repeat(5,minmax(38px,1fr));grid-template-rows:74px repeat(5,minmax(38px,1fr));width:100%;min-width:250px;border:2px solid var(--box-line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.nonogram-corner{border-right:2px solid var(--box-line);border-bottom:2px solid var(--box-line)}
+.nonogram-column-clue,.nonogram-row-clue{display:flex;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:12px;font-weight:700}
+.nonogram-column-clue{flex-direction:column;border-right:1px solid var(--cell-border);border-bottom:2px solid var(--box-line)}
+.nonogram-row-clue{padding:0 6px;border-right:2px solid var(--box-line);border-bottom:1px solid var(--cell-border)}
+.nonogram-cell{display:grid;place-items:center;min-width:0;padding:0;border:0;border-right:1px solid var(--cell-border);border-bottom:1px solid var(--cell-border);background:var(--surface);color:var(--text);font-size:22px;font-weight:800;cursor:pointer}
+.nonogram-cell.filled{background:var(--accent);color:var(--accent-text)}
+.nonogram-cell.marked-empty{color:var(--muted)}
+.nonogram-cell.selected{outline:2px solid var(--accent);outline-offset:-3px}
+.nonogram-legend{color:var(--muted);font-size:12px}
 .learning-cell{display:grid;place-items:center;min-width:0;padding:0;border:0;border-right:1px solid var(--cell-border);border-bottom:1px solid var(--cell-border);background:var(--surface);color:var(--text);font-size:clamp(12px,3vw,20px);cursor:pointer}
 .learning-cell:nth-child(3n){border-right:2px solid var(--box-line)}
 .learning-cell:nth-child(9n){border-right:0}
@@ -838,6 +849,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
   </div>
 </div>
 
+<script src="puzzle-engines.js"></script>
+<script src="nonogram-engine.js"></script>
 <script src="learning.js"></script>
 <script>
 const translations = {
@@ -1002,13 +1015,28 @@ const learningTranslations = {
     learningOpenRecommended:"Open lesson",
     trainingDaily:"Daily Sudoku Challenge",trainingDailyDescription:"Solve a verified Sudoku deduction and earn a local score.",
     trainingDate:"Challenge date: {date}",trainingBest:"Personal best: {score} points",
-    trainingNotPlayed:"No score recorded yet.",trainingLibrary:"Sudoku Training Library",
+    trainingNotPlayed:"No score recorded yet.",trainingLibrary:"Puzzle Training Library",
     trainingPractice:"Practice",trainingRanking:"Personal bests",
     trainingEmptyRanking:"Complete a daily challenge to start your local ranking.",
     trainingBack:"← Learning Overview",trainingObjective:"Objective: {objective}",
     trainingComplete:"Challenge complete!",
     trainingResult:"{score} points · {time} sec · {mistakes} mistakes",
     trainingBeginner:"Beginner",trainingIntermediate:"Intermediate",trainingAdvanced:"Advanced",
+    puzzleSudoku:"Sudoku",puzzleNonogram:"Nonogram",
+    nonogramLessonTitle:"Nonogram Fundamentals",
+    nonogramLessonText:"Numbers show the lengths of consecutive filled cells in each row or column. Runs stay in order and need at least one empty cell between them. Use crossing clues together.",
+    nonogramInstructions:"Mark each cell filled or empty so every row and column matches its clues.",
+    nonogramLegend:"Click a cell to cycle: unknown → filled → empty → unknown.",
+    nonogramUnknown:"Unknown",nonogramFilled:"Filled",nonogramEmptyMark:"Marked empty",
+    nonogramCheckIncomplete:"Mark every cell filled or empty before checking.",
+    nonogramCorrect:"Correct! Every row and column matches the clues.",
+    nonogramIncorrect:"Not quite. Some marks do not match the row and column clues.",
+    nonogramTutorTitle:"Nonogram clue coach · answers checked by the puzzle engine",
+    nonogramExplain:"Explain the clues",nonogramHint:"Give me a hint",
+    nonogramHintUnavailable:"The puzzle has no unmarked cells left.",
+    nonogramHint1:"Compare a row clue with the remaining spaces, then use crossing column clues.",
+    nonogramHint2:"Look at row {row}; its filled runs have lengths {clue}.",
+    nonogramHint3:"The clues force row {row}, column {col} to be {state}.",
     achievementTitle:"Achievements",achievementCount:"{count} of {total} unlocked",
     achievementNoUnlocked:"No achievements unlocked yet.",achievementUnlockedOn:"Unlocked {date}",
     historyTitle:"sudo-history",historyPrivacy:"Private to this browser. Only meaningful learning activity is recorded.",
@@ -1061,13 +1089,28 @@ const learningTranslations = {
     learningOpenRecommended:"打开课程",
     trainingDaily:"每日数独挑战",trainingDailyDescription:"完成一道已验证的数独推理题，获得本地积分。",
     trainingDate:"挑战日期：{date}",trainingBest:"个人最佳：{score} 分",
-    trainingNotPlayed:"尚无挑战记录。",trainingLibrary:"数独训练题库",
+    trainingNotPlayed:"尚无挑战记录。",trainingLibrary:"谜题训练题库",
     trainingPractice:"练习",trainingRanking:"个人最佳成绩",
     trainingEmptyRanking:"完成每日挑战后即可查看本地排名。",
     trainingBack:"← 返回学习概览",trainingObjective:"目标：{objective}",
     trainingComplete:"挑战完成！",
     trainingResult:"{score} 分 · {time} 秒 · {mistakes} 次错误",
     trainingBeginner:"入门",trainingIntermediate:"进阶",trainingAdvanced:"高级",
+    puzzleSudoku:"数独",puzzleNonogram:"数织",
+    nonogramLessonTitle:"数织基础",
+    nonogramLessonText:"数字表示每行或每列连续填满格子的长度。图案按顺序排列，每组之间至少隔一个空格。结合交叉线索推理。",
+    nonogramInstructions:"标记每个格子为填满或空白，使每行和每列都符合线索。",
+    nonogramLegend:"点击格子循环切换：未知 → 填满 → 空白 → 未知。",
+    nonogramUnknown:"未知",nonogramFilled:"填满",nonogramEmptyMark:"标记为空",
+    nonogramCheckIncomplete:"请将所有格子标记为填满或空白后再检查。",
+    nonogramCorrect:"正确！每行和每列都符合线索。",
+    nonogramIncorrect:"还不正确。有些标记与行列线索不符。",
+    nonogramTutorTitle:"数织线索助手 · 谜题引擎验证答案",
+    nonogramExplain:"解释线索",nonogramHint:"给我提示",
+    nonogramHintUnavailable:"谜题中已没有未标记的格子。",
+    nonogramHint1:"对照一行线索和剩余格子，再结合交叉列的线索。",
+    nonogramHint2:"查看第 {row} 行；连续填满的长度为 {clue}。",
+    nonogramHint3:"线索确定第 {row} 行、第 {col} 列应为{state}。",
     achievementTitle:"成就",achievementCount:"已解锁 {count} / {total}",
     achievementNoUnlocked:"尚未解锁成就。",achievementUnlockedOn:"解锁日期：{date}",
     historyTitle:"sudo-history",historyPrivacy:"仅保存在此浏览器中，只记录有意义的学习活动。",
@@ -1120,13 +1163,28 @@ const learningTranslations = {
     learningOpenRecommended:"レッスンを開く",
     trainingDaily:"今日の数独チャレンジ",trainingDailyDescription:"検証済みの数独推理問題を解いて、ローカルスコアを獲得しましょう。",
     trainingDate:"チャレンジ日：{date}",trainingBest:"自己ベスト：{score} 点",
-    trainingNotPlayed:"まだ記録はありません。",trainingLibrary:"数独トレーニング問題集",
+    trainingNotPlayed:"まだ記録はありません。",trainingLibrary:"パズルトレーニング問題集",
     trainingPractice:"練習",trainingRanking:"自己ベスト",
     trainingEmptyRanking:"デイリーチャレンジを完了するとローカルランキングに記録されます。",
     trainingBack:"← 学習概要に戻る",trainingObjective:"目標：{objective}",
     trainingComplete:"チャレンジ完了！",
     trainingResult:"{score} 点 · {time} 秒 · ミス {mistakes} 回",
     trainingBeginner:"初級",trainingIntermediate:"中級",trainingAdvanced:"上級",
+    puzzleSudoku:"数独",puzzleNonogram:"お絵かきロジック",
+    nonogramLessonTitle:"お絵かきロジックの基礎",
+    nonogramLessonText:"数字は各行・列で連続して塗るマスの長さです。並び順を守り、連続するまとまりの間には少なくとも一つ空白が必要です。交差するヒントも使いましょう。",
+    nonogramInstructions:"各マスを塗るか空白にし、すべての行と列のヒントを満たしてください。",
+    nonogramLegend:"マスをクリックして未設定 → 塗る → 空白 → 未設定の順に切り替えます。",
+    nonogramUnknown:"未設定",nonogramFilled:"塗りつぶし",nonogramEmptyMark:"空白マーク",
+    nonogramCheckIncomplete:"答えを確認する前に、すべてのマスを塗るか空白にしてください。",
+    nonogramCorrect:"正解です！すべての行と列がヒントに一致しています。",
+    nonogramIncorrect:"まだ違います。行または列のヒントに合わないマークがあります。",
+    nonogramTutorTitle:"お絵かきロジックのヒント · 答えはエンジンで検証",
+    nonogramExplain:"ヒントを説明",nonogramHint:"ヒントをください",
+    nonogramHintUnavailable:"未設定のマスはもうありません。",
+    nonogramHint1:"行のヒントと残りのマスを比べ、交差する列のヒントも使いましょう。",
+    nonogramHint2:"{row} 行を確認。塗る連続マスの長さは {clue} です。",
+    nonogramHint3:"ヒントから {row} 行 {col} 列は「{state}」と分かります。",
     achievementTitle:"実績",achievementCount:"{total} 件中 {count} 件解除",
     achievementNoUnlocked:"まだ実績はありません。",achievementUnlockedOn:"解除日：{date}",
     historyTitle:"sudo-history",historyPrivacy:"このブラウザー内に保存され、意味のある学習活動だけを記録します。",
@@ -1179,13 +1237,28 @@ const learningTranslations = {
     learningOpenRecommended:"수업 열기",
     trainingDaily:"오늘의 스도쿠 챌린지",trainingDailyDescription:"검증된 스도쿠 추론 문제를 풀고 로컬 점수를 얻으세요.",
     trainingDate:"챌린지 날짜: {date}",trainingBest:"개인 최고 기록: {score}점",
-    trainingNotPlayed:"아직 기록이 없습니다.",trainingLibrary:"스도쿠 훈련 문제집",
+    trainingNotPlayed:"아직 기록이 없습니다.",trainingLibrary:"퍼즐 훈련 문제집",
     trainingPractice:"연습",trainingRanking:"개인 최고 기록",
     trainingEmptyRanking:"일일 챌린지를 완료하면 로컬 순위가 기록됩니다.",
     trainingBack:"← 학습 개요로",trainingObjective:"목표: {objective}",
     trainingComplete:"챌린지 완료!",
     trainingResult:"{score}점 · {time}초 · 실수 {mistakes}회",
     trainingBeginner:"초급",trainingIntermediate:"중급",trainingAdvanced:"고급",
+    puzzleSudoku:"스도쿠",puzzleNonogram:"노노그램",
+    nonogramLessonTitle:"노노그램 기초",
+    nonogramLessonText:"숫자는 각 행이나 열에서 연속으로 채워지는 칸의 길이입니다. 순서를 지키며 각 묶음 사이에는 최소 한 칸의 빈칸이 필요합니다. 교차하는 단서도 함께 사용하세요.",
+    nonogramInstructions:"각 칸을 채우거나 비워 모든 행과 열의 단서에 맞추세요.",
+    nonogramLegend:"칸을 클릭해 미정 → 채움 → 비움 → 미정 순서로 바꿉니다.",
+    nonogramUnknown:"미정",nonogramFilled:"채움",nonogramEmptyMark:"비움 표시",
+    nonogramCheckIncomplete:"확인하기 전에 모든 칸을 채움 또는 비움으로 표시하세요.",
+    nonogramCorrect:"정답입니다! 모든 행과 열이 단서와 일치합니다.",
+    nonogramIncorrect:"아직 맞지 않습니다. 행 또는 열 단서와 일치하지 않는 표시가 있습니다.",
+    nonogramTutorTitle:"노노그램 단서 도우미 · 퍼즐 엔진이 답을 검증합니다",
+    nonogramExplain:"단서 설명",nonogramHint:"힌트 받기",
+    nonogramHintUnavailable:"표시하지 않은 칸이 더 이상 없습니다.",
+    nonogramHint1:"행의 단서와 남은 칸을 비교하고 교차하는 열의 단서도 활용하세요.",
+    nonogramHint2:"{row}행을 보세요. 연속으로 채울 칸의 길이는 {clue}입니다.",
+    nonogramHint3:"단서에 따르면 {row}행 {col}열은 {state}입니다.",
     achievementTitle:"업적",achievementCount:"{total}개 중 {count}개 달성",
     achievementNoUnlocked:"아직 달성한 업적이 없습니다.",achievementUnlockedOn:"달성일: {date}",
     historyTitle:"sudo-history",historyPrivacy:"이 브라우저에만 저장되며 의미 있는 학습 활동만 기록합니다.",
@@ -1403,6 +1476,9 @@ let currentTrainingChallenge = null;
 let trainingStartedAt = null;
 let trainingSessionMistakes = 0;
 let completedTrainingRun = null;
+let nonogramMarks = [];
+let nonogramHintLevel = 0;
+let nonogramComplete = false;
 let selectedLearningCell = null;
 let selectedLearningDigit = null;
 let learningFeedback = { result: "", message: "" };
@@ -1769,13 +1845,29 @@ function renderTrainingOverviewCards(){
   dailyCard.appendChild(dailyActions);
   learningOverviewEl.appendChild(dailyCard);
 
+  const nonogramProblems=SudokuLearning.getTrainingProblems()
+    .filter(problem=>problem.category==="nonogram");
+  if(nonogramProblems.length){
+    const nonogramCard=createLearningElement("section","learning-dashboard-card");
+    nonogramCard.appendChild(createLearningElement("h3","",learningText("nonogramLessonTitle")));
+    nonogramCard.appendChild(createLearningElement("p","",learningText("nonogramLessonText")));
+    const actions=createLearningElement("div","learning-actions");
+    const open=createLearningElement("button","learning-primary",learningText("trainingPractice"));
+    open.type="button";
+    open.addEventListener("click",()=>startTrainingProblem(nonogramProblems[0].id));
+    actions.appendChild(open);
+    nonogramCard.appendChild(actions);
+    learningOverviewEl.appendChild(nonogramCard);
+  }
+
   const libraryCard=createLearningElement("section","learning-dashboard-card");
   libraryCard.appendChild(createLearningElement("h3","",learningText("trainingLibrary")));
   const problemList=createLearningElement("ul","training-problem-list");
   for(const problem of SudokuLearning.getTrainingProblems()){
     const item=createLearningElement("li","training-problem-item");
     const details=createLearningElement("div");
-    details.appendChild(createLearningElement("strong","",problem.title));
+    details.appendChild(createLearningElement("strong","",
+      `${learningText(problem.category==="nonogram"?"puzzleNonogram":"puzzleSudoku")} · ${problem.title}`));
     details.appendChild(createLearningElement("p","learning-muted",
       learningText("trainingObjective",{objective:problem.objectives[0]})));
     details.appendChild(createLearningElement("p","learning-muted",
@@ -1928,7 +2020,12 @@ function startTrainingProblem(problemId,challenge=null){
   trainingStartedAt=Date.now();
   trainingSessionMistakes=0;
   completedTrainingRun=null;
-  selectedLearningCell={...problem.exercise.focus};
+  nonogramMarks=problem.category==="nonogram"
+    ?problem.exercise.marks.map(row=>[...row]):[];
+  nonogramHintLevel=0;
+  nonogramComplete=false;
+  selectedLearningCell=problem.category==="nonogram"
+    ?null:{...problem.exercise.focus};
   selectedLearningDigit=null;
   learningFeedback={result:"",message:""};
   tutorHintLevel=0;
@@ -1950,6 +2047,10 @@ function returnToLearningOverview(){
   trainingStartedAt=null;
   trainingSessionMistakes=0;
   completedTrainingRun=null;
+  nonogramMarks=[];
+  nonogramHintLevel=0;
+  nonogramComplete=false;
+  tutorOutput=null;
   selectedLearningDigit=null;
   renderLearningHub();
 }
@@ -2011,6 +2112,10 @@ function startLearningExercise(lesson){
   renderLearningHub();
 }
 function renderLearningExercise(){
+  if(currentTrainingProblem?.category==="nonogram"){
+    renderNonogramExercise();
+    return;
+  }
   const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
   if(!exercise) throw new Error(`Exercise data is missing: ${currentLearningExerciseId}`);
   learningLessonPanelEl.replaceChildren();
@@ -2113,6 +2218,130 @@ function renderLearningExercise(){
   actions.appendChild(back);
   view.appendChild(actions);
   learningLessonPanelEl.appendChild(view);
+}
+function renderNonogramExercise(){
+  const problem=currentTrainingProblem;
+  const view=createLearningElement("div","learning-exercise");
+  view.appendChild(createLearningElement("h3","",problem.title));
+  view.appendChild(createLearningElement("p","learning-exercise-instructions",
+    learningText("trainingObjective",{objective:problem.objectives[0]})));
+  view.appendChild(createLearningElement("p","learning-muted",learningText("nonogramInstructions")));
+  if(nonogramComplete){
+    view.appendChild(createLearningElement("p","learning-feedback",learningText("nonogramCorrect")));
+    const back=createLearningElement("button","learning-primary",learningText("trainingBack"));
+    back.type="button";
+    back.addEventListener("click",returnToLearningOverview);
+    view.appendChild(back);
+    learningLessonPanelEl.replaceChildren(view);
+    return;
+  }
+  const exercise=problem.exercise;
+  const board=createLearningElement("div","nonogram-layout");
+  board.setAttribute("role","grid");
+  board.setAttribute("aria-label",learningText("puzzleNonogram"));
+  const grid=createLearningElement("div","nonogram-board");
+  const corner=createLearningElement("span","nonogram-corner");
+  corner.setAttribute("aria-hidden","true");
+  grid.appendChild(corner);
+  for(let col=0;col<exercise.width;col++){
+    const clue=createLearningElement("div","nonogram-column-clue");
+    clue.setAttribute("role","columnheader");
+    clue.setAttribute("aria-label",`Column ${col+1}: ${exercise.columnClues[col].join(", ")||"0"}`);
+    for(const value of exercise.columnClues[col]){
+      clue.appendChild(createLearningElement("span","",String(value)));
+    }
+    grid.appendChild(clue);
+  }
+  for(let row=0;row<exercise.height;row++){
+    const rowClue=createLearningElement("div","nonogram-row-clue",
+      exercise.rowClues[row].join(" ")||"0");
+    rowClue.setAttribute("role","rowheader");
+    grid.appendChild(rowClue);
+    for(let col=0;col<exercise.width;col++){
+      const state=nonogramMarks[row][col];
+      const label=state===1?learningText("nonogramFilled")
+        :state===2?learningText("nonogramEmptyMark"):learningText("nonogramUnknown");
+      const cell=createLearningElement("button",`nonogram-cell${state===1?" filled":state===2?" marked-empty":""}`,
+        state===1?"■":state===2?"×":"");
+      cell.type="button";
+      cell.setAttribute("role","gridcell");
+      cell.setAttribute("aria-label",`${t("cellLabel",{row:row+1,col:col+1,value:label})}`);
+      cell.setAttribute("aria-pressed",String(state!==0));
+      cell.addEventListener("click",()=>{
+        nonogramMarks[row][col]=(nonogramMarks[row][col]+1)%3;
+        selectedLearningCell={row,col};
+        learningFeedback={result:"",message:""};
+        tutorOutput=null;
+        renderNonogramExercise();
+      });
+      grid.appendChild(cell);
+    }
+  }
+  board.appendChild(grid);
+  view.appendChild(board);
+  view.appendChild(createLearningElement("p","nonogram-legend",learningText("nonogramLegend")));
+  if(learningFeedback.message){
+    const feedback=createLearningElement("p","learning-feedback",learningFeedback.message);
+    feedback.setAttribute("role","status");
+    feedback.dataset.result=learningFeedback.result;
+    view.appendChild(feedback);
+  }
+  renderNonogramTutor(view);
+  const actions=createLearningElement("div","learning-actions");
+  const check=createLearningElement("button","learning-primary",learningText("learningCheckAnswer"));
+  check.type="button";
+  check.addEventListener("click",submitLearningAnswer);
+  actions.appendChild(check);
+  const back=createLearningElement("button","",learningText("trainingBack"));
+  back.type="button";
+  back.addEventListener("click",returnToLearningOverview);
+  actions.appendChild(back);
+  view.appendChild(actions);
+  learningLessonPanelEl.replaceChildren(view);
+}
+function renderNonogramTutor(container){
+  const panel=createLearningElement("section","learning-tutor");
+  panel.appendChild(createLearningElement("h4","",learningText("nonogramTutorTitle")));
+  const actions=createLearningElement("div","learning-tutor-actions");
+  const explain=createLearningElement("button","",learningText("nonogramExplain"));
+  explain.type="button";
+  explain.addEventListener("click",()=>{
+    tutorOutput=currentTrainingProblem.explanation;
+    renderNonogramExercise();
+  });
+  const hint=createLearningElement("button","",
+    `${learningText("nonogramHint")}${nonogramHintLevel?` (${Math.min(nonogramHintLevel,3)}/3)`:""}`);
+  hint.type="button";
+  hint.addEventListener("click",()=>{
+    nonogramHintLevel=Math.min(nonogramHintLevel+1,3);
+    const guidance=globalThis.SudokuNonogramEngine.getHint(
+      currentTrainingProblem.id,nonogramMarks,nonogramHintLevel);
+    if(!guidance.available){
+      tutorOutput=learningText("nonogramHintUnavailable");
+    }else if(guidance.level===1){
+      tutorOutput=learningText("nonogramHint1");
+    }else if(guidance.level===2){
+      tutorOutput=learningText("nonogramHint2",{
+        row:guidance.row+1,clue:guidance.clue.join(", ")
+      });
+    }else{
+      tutorOutput=learningText("nonogramHint3",{
+        row:guidance.row+1,
+        col:guidance.col+1,
+        state:learningText(guidance.mark===1?"nonogramFilled":"nonogramEmptyMark")
+      });
+    }
+    renderNonogramExercise();
+  });
+  actions.append(explain,hint);
+  panel.appendChild(actions);
+  if(tutorOutput){
+    const response=createLearningElement("p","learning-tutor-response",tutorOutput);
+    response.setAttribute("role","status");
+    response.setAttribute("aria-live","polite");
+    panel.appendChild(response);
+  }
+  container.appendChild(panel);
 }
 function renderLearningTutor(container){
   const panel=createLearningElement("section","learning-tutor");
@@ -2230,6 +2459,31 @@ function tutorTechniqueTranslationKey(techniqueId){
   return keys[techniqueId];
 }
 function submitLearningAnswer(){
+  if(currentTrainingProblem?.category==="nonogram"){
+    const result=globalThis.SudokuNonogramEngine.validateAnswer(
+      currentTrainingProblem.id,nonogramMarks);
+    if(!result.complete){
+      learningFeedback={
+        result:"incorrect",
+        message:learningText("nonogramCheckIncomplete")
+      };
+      renderNonogramExercise();
+      return;
+    }
+    recordLearningHistoryEvent("exercise.attempted",{
+      exerciseId:currentTrainingProblem.id,
+      techniqueId:currentTrainingProblem.expectedTechniques[0],
+      correct:result.correct
+    });
+    if(result.correct){
+      nonogramComplete=true;
+      learningFeedback={result:"correct",message:learningText("nonogramCorrect")};
+    }else{
+      learningFeedback={result:"incorrect",message:learningText("nonogramIncorrect")};
+    }
+    renderNonogramExercise();
+    return;
+  }
   const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
   if(!selectedLearningCell){
     learningFeedback={result:"incorrect",message:learningText("learningChooseCell")};

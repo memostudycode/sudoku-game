@@ -1,6 +1,13 @@
 # Sudoku Game | Update Record
 
-## Latest: Phase 5 Rule-Based Tutor (In Progress)
+## Latest: Phase 6 Multiple Puzzle Engines Complete
+- Added a shared puzzle-engine registry with separate Sudoku and Nonogram catalogs and answer validators.
+- Added three authored 5×5 Nonogram puzzles; initialization verifies that each clue set has exactly one solution.
+- Added a Nonogram learning introduction, interactive fill/empty board, clue display, validated feedback, and progressive engine-backed hints.
+- Integrated Nonogram problems into the Learning Mode training library and private learning history.
+- Kept both puzzle engines client-side with no model downloads, backend, or network services.
+
+## Phase 5: Rule-Based Tutor (In Progress)
 - Added an optional local tutor with technique explanations, progressive hints, answer diagnosis, progress review, and recommendations for another exercise.
 - Tutor hints are grounded in the verified Sudoku deduction engine and reveal progressively from a technique pattern to a specific move.
 - Tutor context includes the current puzzle, candidates, selection, technique, lesson, and prior attempts, while excluding solution data.
@@ -37,4 +44,4 @@ The existing Sudoku game remains the foundation. Learning Mode is a new part of 
 - **Phase 3 - Training and local competition:** Continue with weekly and special challenges, more Sudoku problems, and later community contests. Global leaderboards and multiplayer require backend infrastructure.
 - **Phase 4 - Personal development (complete):** Event-driven achievements and private local `sudo-history` are available. Portable export/import remains a possible future enhancement.
 - **Phase 5 - AI tutoring (in progress):** The rule-based tutor is the working foundation. Explore optional structured AI integration later while keeping core learning functional without a paid provider.
-- **Phase 6 - Expansion:** Add other puzzle engines only after the shared learning infrastructure can support them.
+- **Phase 6 - Expansion (complete):** The shared registry now supports Sudoku and Nonogram. Further puzzle categories can be added as independent engines.
