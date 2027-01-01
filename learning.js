@@ -8,6 +8,11 @@
   const TRAINING_PROGRESS_STORAGE_KEY = "sudokuTrainingProgress";
   const HISTORY_SCHEMA_VERSION = 1;
   const HISTORY_STORAGE_KEY = "sudoHistory";
+  const puzzleEngineRegistry = globalThis.SudokuPuzzleEngines;
+  const nonogramEngine = globalThis.SudokuNonogramEngine;
+  if (!puzzleEngineRegistry || !nonogramEngine) {
+    throw new Error("Load puzzle-engines.js and nonogram-engine.js before learning.js.");
+  }
   const SECTION_TYPES = new Set(["concept", "reasoning", "example", "guided"]);
   const EXERCISE_TYPES = new Set(["candidate-selection", "placement", "elimination"]);
   const TECHNIQUE_IDS = new Set([
@@ -16,7 +21,8 @@
     "hidden-single",
     "naked-pair",
     "pointing-pair",
-    "box-line-reduction"
+    "box-line-reduction",
+    "nonogram-line-logic"
   ]);
 
   function deepFreeze(value) {
@@ -700,15 +706,7 @@
     };
   }
 
-  function getTrainingProblems() {
-    return TRAINING_PROBLEMS.map(problem => ({
-      ...problem,
-      objectives: [...problem.objectives],
-      expectedTechniques: [...problem.expectedTechniques]
-    }));
-  }
-
-  function getTrainingProblem(problemId) {
+  function getSudokuTrainingProblem(problemId) {
     const problem = TRAINING_PROBLEMS.find(item => item.id === problemId);
     if (!problem) return null;
     const exercise = getExercise(problem.id);
@@ -739,6 +737,32 @@
         techniqueId: exercise.techniqueId
       }
     };
+  }
+
+  puzzleEngineRegistry.register({
+    id: "sudoku",
+    category: "sudoku",
+    getProblems() {
+      return TRAINING_PROBLEMS.map(problem => ({
+        ...problem,
+        objectives: [...problem.objectives],
+        expectedTechniques: [...problem.expectedTechniques]
+      }));
+    },
+    getProblem: getSudokuTrainingProblem,
+    validateAnswer(problemId, answer) {
+      const problem = getSudokuTrainingProblem(problemId);
+      if (!problem) throw new RangeError(`Unknown Sudoku training problem: ${problemId}`);
+      return evaluateGuess(problem.exercise.grid, problem.exercise.techniqueId, answer);
+    }
+  });
+
+  function getTrainingProblems() {
+    return puzzleEngineRegistry.getProblems();
+  }
+
+  function getTrainingProblem(problemId) {
+    return puzzleEngineRegistry.getProblem(problemId);
   }
 
   function normalizeTrainingDate(value) {
@@ -1269,6 +1293,9 @@
   } = {}) {
     const problem = getTrainingProblem(problemId);
     if (!problem) throw new RangeError("Tutor context requires a known training problem.");
+    if (problem.category !== "sudoku") {
+      throw new RangeError("The rule-based Sudoku tutor is not available for this puzzle engine.");
+    }
     if (!validateProgress(progress)) throw new TypeError("Tutor context progress does not match the current schema.");
     if (!validateHistory(history)) throw new TypeError("Tutor context history does not match the current schema.");
     const puzzleGrid = grid === null ? problem.exercise.grid : grid;
@@ -1335,7 +1362,8 @@
       throw new TypeError("Tutor guidance requires a complete puzzle context.");
     }
     const problem = getTrainingProblem(context.exercise.id);
-    if (!problem || problem.exercise.techniqueId !== context.exercise.techniqueId) {
+    if (!problem || problem.category !== "sudoku"
+      || problem.exercise.techniqueId !== context.exercise.techniqueId) {
       throw new RangeError("Tutor guidance context does not match a known training problem.");
     }
     assertValidGrid(context.puzzle.grid);

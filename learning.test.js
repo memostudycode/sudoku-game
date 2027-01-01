@@ -3,6 +3,8 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
+require("./puzzle-engines.js");
+require("./nonogram-engine.js");
 require("./learning.js");
 const learning = globalThis.SudokuLearning;
 
@@ -16,10 +18,11 @@ test("the Sudoku Fundamentals path has seven valid, ordered lessons", () => {
 
 test("the Sudoku training library provides validated problems and a date-stable daily challenge", () => {
   const problems = learning.getTrainingProblems();
-  assert.equal(problems.length, 6);
+  const sudokuProblems = problems.filter(problem => problem.category === "sudoku");
+  assert.equal(sudokuProblems.length, 6);
+  assert.equal(problems.length, 9);
   assert.equal(new Set(problems.map(problem => problem.id)).size, problems.length);
-  assert.equal(problems.every(problem => problem.category === "sudoku"), true);
-  for (const problem of problems) {
+  for (const problem of sudokuProblems) {
     const fullProblem = learning.getTrainingProblem(problem.id);
     assert.equal(fullProblem.exercise.grid.length, 9);
     assert.equal(fullProblem.validationRule.techniqueId, problem.expectedTechniques[0]);
@@ -31,6 +34,48 @@ test("the Sudoku training library provides validated problems and a date-stable 
   assert.equal(learning.getDailyChallenge("2027-01-01").problem.id, today.problem.id);
   assert.notEqual(learning.getDailyChallenge("2027-01-02").problem.id, today.problem.id);
   assert.throws(() => learning.getDailyChallenge("2027-02-30"), /invalid/);
+});
+
+test("puzzle engines share a registry and Nonograms validate against unique line-clue solutions", () => {
+  const registry = globalThis.SudokuPuzzleEngines;
+  const engine = globalThis.SudokuNonogramEngine;
+  assert.deepEqual(registry.list().map(item => item.id).sort(), ["nonogram", "sudoku"]);
+  const problems = engine.getProblems();
+  assert.equal(problems.length, 3);
+  for (const problem of problems) {
+    const sharedProblem = learning.getTrainingProblem(problem.id);
+    assert.equal(sharedProblem.category, "nonogram");
+    assert.equal(sharedProblem.exercise.id, problem.id);
+    assert.equal(sharedProblem.exercise.type, "nonogram");
+    assert.equal(Object.hasOwn(sharedProblem, "solution"), false);
+    assert.equal(engine.validateAnswer(problem.id,
+      Array.from({ length: 5 }, () => Array(5).fill(0))).complete, false);
+  }
+
+  const sailboat = [
+    [0, 1, 1, 0, 0],
+    [1, 1, 1, 0, 0],
+    [0, 1, 0, 1, 1],
+    [0, 0, 1, 1, 1],
+    [0, 0, 0, 1, 1]
+  ];
+  const marks = sailboat.map(row => row.map(value => value ? 1 : 2));
+  assert.deepEqual(engine.validateAnswer("nonogram-sailboat", marks), {
+    correct: true, complete: true, unknownCells: 0
+  });
+  const incorrectMarks = marks.map(row => [...row]);
+  incorrectMarks[0][0] = 1;
+  assert.deepEqual(engine.validateAnswer("nonogram-sailboat", incorrectMarks), {
+    correct: false, complete: true, unknownCells: 0
+  });
+  assert.deepEqual(engine.getLineClues(sailboat[0]), [2]);
+  assert.equal(engine.evaluateMark("nonogram-sailboat",
+    Array.from({ length: 5 }, () => Array(5).fill(0)), 0, 0, 2).correct, true);
+  assert.equal(engine.evaluateMark("nonogram-sailboat",
+    Array.from({ length: 5 }, () => Array(5).fill(0)), 0, 0, 1).correct, false);
+  assert.equal(engine.getHint("nonogram-sailboat",
+    Array.from({ length: 5 }, () => Array(5).fill(0)), 1).available, true);
+  assert.throws(() => engine.validateAnswer("nonogram-sailboat", [[3]]), /grid of marks/);
 });
 
 test("candidate analysis accepts legal candidates without claiming they are deductions", () => {

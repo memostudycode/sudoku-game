@@ -37,6 +37,7 @@ Game progress, fastest record, total plays and unfinished game state persist via
 - Sudoku and Learning Mode controls available in English, Simplified Chinese, Japanese, and Korean; the first lesson collection is currently in English
 - Persistent light and dark themes
 - Learning Mode with a structured Sudoku Fundamentals path and seven lessons
+- Nonogram Fundamentals and a separate clue-based Nonogram puzzle engine in the shared training library
 - Guided practice for candidates, singles, Naked Pairs, Pointing Pairs, and Box-Line Reduction
 - Technique-aware feedback that distinguishes a legal move from a logically proven move
 - Local learning progress, exercise attempts, recommendations, and recent completions
@@ -89,6 +90,15 @@ The first Phase 5 milestone adds an optional, rule-based tutor backed by the loc
 
 An external AI provider remains a possible opt-in extension, not a dependency for tutoring or core learning.
 
+## Multiple Puzzle Engines (Phase 6 complete)
+Learning Mode now hosts Sudoku and Nonogram exercises through a shared puzzle-engine registry. Each engine supplies its own problem catalog and answer validation; puzzle-specific boards and hints stay with that engine.
+
+- Sudoku gameplay and technique-aware deduction validation remain unchanged.
+- The Nonogram engine provides three authored 5×5 puzzles with row and column clues. Each puzzle is checked at load time to have exactly one solution.
+- Nonogram exercises use line-clue rules, interactive filled/empty/unknown marks, engine-validated answers, and three progressive hints.
+- Both categories appear in the shared Learning Mode training library and write meaningful attempts to private local `sudo-history`.
+- Everything runs client-side with no backend, model download, or network dependency. The engine registry is ready for future puzzle categories.
+
 The learning and training logic and local progress storage have focused tests. Run them with Node.js:
 ```sh
 node --test learning.test.js
@@ -96,13 +106,13 @@ node --test learning.test.js
 
 ## 🚀 Quick Start
 ### Local run
-1. Download or clone the repository, keeping `index.html` and `learning.js` together.
+1. Download or clone the repository, keeping `index.html`, `puzzle-engines.js`, `nonogram-engine.js`, and `learning.js` together.
 2. Open `index.html` with any modern browser.
 > No npm, build tools, or server are required for normal use.
 
 ### GitHub Pages Deployment
 1. Create repository on GitHub.
-2. Put `index.html` and `learning.js` in the repository root.
+2. Put `index.html`, `puzzle-engines.js`, `nonogram-engine.js`, and `learning.js` in the repository root.
 3. Go to repo → **Settings → Pages**
 4. Source: `Deploy from a branch`; select `main` branch, folder `/ (root)`
 5. Save, wait for deployment, your Sudoku website is live.
@@ -157,6 +167,8 @@ Use the language selector to switch the interface between English, Simplified Ch
 sudoku-game/
 ├── index.html        # Sudoku game and Learning Mode interface
 ├── learning.js       # Learning content model, progress storage, and deduction engine
+├── puzzle-engines.js # Shared registry for puzzle-specific catalogs and validation
+├── nonogram-engine.js # Nonogram clues, unique-solution solver, hints, and validation
 ├── learning.test.js  # Dependency-free tests for learning logic and persistence
 ├── LICENSE
 ├── NEWS.md
