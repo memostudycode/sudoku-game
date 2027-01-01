@@ -963,6 +963,7 @@ const learningTranslations = {
     learningPlacementPrompt:"Find a cell and digit that this technique proves must be placed.",
     learningEliminationPrompt:"Find a cell and candidate digit that this technique proves can be eliminated.",
     learningChooseCell:"Select a cell on the grid.",learningChooseDigit:"Choose a digit from 1 to 9.",
+    learningUseFocusCell:"Use the highlighted cell for this candidate check.",
     learningCheckAnswer:"Check answer",learningBackToLesson:"Back to lesson",learningTryAgain:"Not quite.",
     learningCorrect:"Correct. {reason}",learningCandidateCorrect:"That is a valid candidate. {reason}",
     learningNoExercise:"This lesson has no practice exercise yet.",learningReadFirst:"Read the lesson before starting its exercise.",
@@ -983,6 +984,7 @@ const learningTranslations = {
     learningPlacementPrompt:"找出此技巧能够证明必须填写的格子和数字。",
     learningEliminationPrompt:"找出此技巧能够证明可以排除的格子和候选数字。",
     learningChooseCell:"请在棋盘上选择一个格子。",learningChooseDigit:"请选择 1 到 9 的数字。",
+    learningUseFocusCell:"请使用高亮的格子检查候选数。",
     learningCheckAnswer:"检查答案",learningBackToLesson:"返回课程",learningTryAgain:"还不正确。",
     learningCorrect:"正确。{reason}",learningCandidateCorrect:"这是有效候选数。{reason}",
     learningNoExercise:"本课程暂时没有练习。",learningReadFirst:"请先阅读课程内容，再开始练习。",
@@ -1003,6 +1005,7 @@ const learningTranslations = {
     learningPlacementPrompt:"この手筋で確定できるマスと数字を見つけてください。",
     learningEliminationPrompt:"この手筋で消去できる候補を見つけてください。",
     learningChooseCell:"盤面からマスを選択してください。",learningChooseDigit:"1〜9の数字を選択してください。",
+    learningUseFocusCell:"候補を確認するには強調表示されたマスを使ってください。",
     learningCheckAnswer:"答えを確認",learningBackToLesson:"レッスンに戻る",learningTryAgain:"もう一度考えてみましょう。",
     learningCorrect:"正解です。{reason}",learningCandidateCorrect:"有効な候補です。{reason}",
     learningNoExercise:"このレッスンにはまだ練習問題がありません。",learningReadFirst:"練習の前にレッスンを読んでください。",
@@ -1023,6 +1026,7 @@ const learningTranslations = {
     learningPlacementPrompt:"이 기술로 확정할 수 있는 칸과 숫자를 찾으세요.",
     learningEliminationPrompt:"이 기술로 제거할 수 있는 칸과 후보 숫자를 찾으세요.",
     learningChooseCell:"격자에서 칸을 선택하세요.",learningChooseDigit:"1에서 9까지 숫자를 고르세요.",
+    learningUseFocusCell:"후보를 확인하려면 강조된 칸을 사용하세요.",
     learningCheckAnswer:"답 확인",learningBackToLesson:"수업으로 돌아가기",learningTryAgain:"아직 정답이 아닙니다.",
     learningCorrect:"정답입니다. {reason}",learningCandidateCorrect:"유효한 후보입니다. {reason}",
     learningNoExercise:"이 수업에는 아직 연습 문제가 없습니다.",learningReadFirst:"연습을 시작하기 전에 수업을 읽으세요.",
@@ -1655,9 +1659,12 @@ function submitLearningAnswer(){
     renderLearningExercise();
     return;
   }
-  const result=SudokuLearning.evaluateGuess(exercise.grid,exercise.techniqueId,{
-    ...selectedLearningCell,digit:selectedLearningDigit
-  });
+  const result=exercise.type==="candidate-selection"
+    && (selectedLearningCell.row!==exercise.focus.row||selectedLearningCell.col!==exercise.focus.col)
+    ?{correct:false,reason:learningText("learningUseFocusCell")}
+    :SudokuLearning.evaluateGuess(exercise.grid,exercise.techniqueId,{
+      ...selectedLearningCell,digit:selectedLearningDigit
+    });
   const previous=learningProgress.exercises[exercise.id]||{attempts:0,correct:0,lastAttemptAt:null};
   learningProgress.exercises[exercise.id]={
     attempts:previous.attempts+1,
