@@ -4,6 +4,8 @@
   const CONTENT_SCHEMA_VERSION = 1;
   const PROGRESS_SCHEMA_VERSION = 1;
   const PROGRESS_STORAGE_KEY = "sudokuLearningProgress";
+  const TRAINING_PROGRESS_SCHEMA_VERSION = 1;
+  const TRAINING_PROGRESS_STORAGE_KEY = "sudokuTrainingProgress";
   const SECTION_TYPES = new Set(["concept", "reasoning", "example", "guided"]);
   const EXERCISE_TYPES = new Set(["candidate-selection", "placement", "elimination"]);
   const TECHNIQUE_IDS = new Set([
@@ -338,6 +340,69 @@
     }
   });
 
+  const TRAINING_PROBLEMS = deepFreeze([
+    {
+      id: "candidate-analysis",
+      title: "Candidate Check",
+      category: "sudoku",
+      difficulty: "beginner",
+      objectives: ["Identify a digit that remains possible in the selected cell."],
+      expectedTechniques: ["candidate-calculation"],
+      explanation: "Candidates survive only if they fit the cell's row, column, and box.",
+      baseScore: 100
+    },
+    {
+      id: "naked-single-practice",
+      title: "Naked Single",
+      category: "sudoku",
+      difficulty: "beginner",
+      objectives: ["Place the only candidate in a cell."],
+      expectedTechniques: ["naked-single"],
+      explanation: "Every other digit is excluded by a peer in the row, column, or box.",
+      baseScore: 100
+    },
+    {
+      id: "hidden-single-practice",
+      title: "Hidden Single",
+      category: "sudoku",
+      difficulty: "intermediate",
+      objectives: ["Find the only location for a digit in a row, column, or box."],
+      expectedTechniques: ["hidden-single"],
+      explanation: "A required digit with one available location in a unit must go there.",
+      baseScore: 150
+    },
+    {
+      id: "naked-pair-practice",
+      title: "Naked Pair",
+      category: "sudoku",
+      difficulty: "intermediate",
+      objectives: ["Use a pair to eliminate candidates from its shared unit."],
+      expectedTechniques: ["naked-pair"],
+      explanation: "The two cells reserve both candidates, so those digits can be removed elsewhere in their unit.",
+      baseScore: 150
+    },
+    {
+      id: "pointing-pairs-practice",
+      title: "Pointing Pair",
+      category: "sudoku",
+      difficulty: "advanced",
+      objectives: ["Use a box-line interaction to eliminate a candidate."],
+      expectedTechniques: ["pointing-pair"],
+      explanation: "A box that confines a digit to one line allows eliminations outside the box on that line.",
+      baseScore: 200
+    },
+    {
+      id: "box-line-reduction-practice",
+      title: "Box-Line Reduction",
+      category: "sudoku",
+      difficulty: "advanced",
+      objectives: ["Use a line-box interaction to eliminate a candidate."],
+      expectedTechniques: ["box-line-reduction"],
+      explanation: "A line that confines a digit to one box allows eliminations elsewhere in that box.",
+      baseScore: 200
+    }
+  ]);
+
   function parseGrid(rows) {
     return rows.map(row => Array.from(row, value => value === "." ? 0 : Number(value)));
   }
@@ -566,6 +631,249 @@
     };
   }
 
+  function getTrainingProblems() {
+    return TRAINING_PROBLEMS.map(problem => ({
+      ...problem,
+      objectives: [...problem.objectives],
+      expectedTechniques: [...problem.expectedTechniques]
+    }));
+  }
+
+  function getTrainingProblem(problemId) {
+    const problem = TRAINING_PROBLEMS.find(item => item.id === problemId);
+    if (!problem) return null;
+    const exercise = getExercise(problem.id);
+    if (!exercise) throw new Error(`Training puzzle data is missing: ${problem.id}`);
+    const solutionMoves = exercise.techniqueId === "candidate-calculation"
+      ? candidateDigits(exercise.grid, exercise.focus.row, exercise.focus.col).map(digit => ({
+        kind: "candidate",
+        row: exercise.focus.row,
+        col: exercise.focus.col,
+        digit,
+        reason: "The digit is not ruled out by the cell's row, column, or box."
+      }))
+      : findDeductions(exercise.grid, exercise.techniqueId).map(({ kind, row, col, digit, reason }) => ({
+        kind,
+        row,
+        col,
+        digit,
+        reason
+      }));
+    return {
+      ...problem,
+      objectives: [...problem.objectives],
+      expectedTechniques: [...problem.expectedTechniques],
+      exercise,
+      solution: { moves: solutionMoves },
+      validationRule: {
+        type: "verified-deduction",
+        techniqueId: exercise.techniqueId
+      }
+    };
+  }
+
+  function normalizeTrainingDate(value) {
+    if (value instanceof Date && Number.isFinite(value.getTime())) {
+      return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+    }
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      throw new TypeError("A daily challenge date must be a valid Date or YYYY-MM-DD string.");
+    }
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+      throw new RangeError("A daily challenge date is invalid.");
+    }
+    return value;
+  }
+
+  function getDailyChallenge(date = new Date()) {
+    const dateKey = normalizeTrainingDate(date);
+    const [year, month, day] = dateKey.split("-").map(Number);
+    const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+    const problemIndex = ((dayIndex % TRAINING_PROBLEMS.length) + TRAINING_PROBLEMS.length)
+      % TRAINING_PROBLEMS.length;
+    const problem = getTrainingProblem(TRAINING_PROBLEMS[problemIndex].id);
+    return {
+      id: `daily-${dateKey}`,
+      date: dateKey,
+      problem
+    };
+  }
+
+  function scoreTrainingChallenge({ difficulty, mistakes, elapsedSeconds }) {
+    const baseScores = { beginner: 100, intermediate: 150, advanced: 200 };
+    if (!Object.hasOwn(baseScores, difficulty)
+      || !Number.isInteger(mistakes) || mistakes < 0
+      || !Number.isFinite(elapsedSeconds) || elapsedSeconds < 0) {
+      throw new TypeError("Challenge scoring requires a supported difficulty and non-negative attempt data.");
+    }
+    return Math.max(0, baseScores[difficulty]
+      - mistakes * 10
+      - Math.floor(elapsedSeconds / 30) * 5);
+  }
+
+  function createEmptyTrainingProgress() {
+    return {
+      schemaVersion: TRAINING_PROGRESS_SCHEMA_VERSION,
+      challenges: {},
+      updatedAt: null
+    };
+  }
+
+  function validateTrainingProgress(progress) {
+    if (!progress || typeof progress !== "object"
+      || progress.schemaVersion !== TRAINING_PROGRESS_SCHEMA_VERSION
+      || !progress.challenges || typeof progress.challenges !== "object"
+      || Array.isArray(progress.challenges)
+      || !(progress.updatedAt === null || Number.isFinite(Date.parse(progress.updatedAt)))) {
+      return false;
+    }
+    for (const [date, record] of Object.entries(progress.challenges)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+      const parsedDate = new Date(`${date}T00:00:00.000Z`);
+      if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) return false;
+      const dailyProblem = getDailyChallenge(date).problem;
+      if (!record || typeof record !== "object"
+        || record.problemId !== dailyProblem.id
+        || !Number.isInteger(record.attempts) || record.attempts < 0
+        || !Number.isInteger(record.mistakes) || record.mistakes < 0 || record.mistakes > record.attempts
+        || !Number.isInteger(record.completions) || record.completions < 0
+        || record.completions > record.attempts - record.mistakes
+        || !(record.bestScore === null
+          || (Number.isInteger(record.bestScore) && record.bestScore >= 0
+            && record.bestScore <= dailyProblem.baseScore))
+        || !(record.bestTimeSeconds === null
+          || (Number.isInteger(record.bestTimeSeconds) && record.bestTimeSeconds >= 0))
+        || !(record.bestMistakes === null
+          || (Number.isInteger(record.bestMistakes) && record.bestMistakes >= 0
+            && record.bestMistakes <= record.mistakes))
+        || !(record.bestCompletedAt === null || Number.isFinite(Date.parse(record.bestCompletedAt)))
+        || !(record.lastAttemptAt === null || Number.isFinite(Date.parse(record.lastAttemptAt)))) {
+        return false;
+      }
+      const hasBest = record.bestScore !== null;
+      if (hasBest !== (record.bestTimeSeconds !== null)
+        || hasBest !== (record.bestMistakes !== null)
+        || hasBest !== (record.bestCompletedAt !== null)
+        || hasBest !== (record.completions > 0)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function recordTrainingAttempt(progress, challenge, attempt, attemptedAt = new Date()) {
+    if (!validateTrainingProgress(progress)) {
+      throw new TypeError("Training progress does not match the current schema.");
+    }
+    if (!challenge || typeof challenge !== "object"
+      || !attempt || typeof attempt !== "object" || typeof attempt.correct !== "boolean"
+      || !Number.isInteger(attempt.mistakes) || attempt.mistakes < 0
+      || !Number.isFinite(attempt.elapsedSeconds) || attempt.elapsedSeconds < 0) {
+      throw new TypeError("A training attempt must include a challenge, result, mistakes, and elapsed time.");
+    }
+    const date = normalizeTrainingDate(challenge.date);
+    const expected = getDailyChallenge(date);
+    if (challenge.id !== expected.id || challenge.problem?.id !== expected.problem.id) {
+      throw new RangeError("Training attempt does not match the daily challenge for its date.");
+    }
+    if (!(attemptedAt instanceof Date) || !Number.isFinite(attemptedAt.getTime())) {
+      throw new TypeError("Training attempt timestamp must be a valid Date.");
+    }
+
+    const prior = progress.challenges[date] || {
+      problemId: expected.problem.id,
+      attempts: 0,
+      mistakes: 0,
+      completions: 0,
+      bestScore: null,
+      bestTimeSeconds: null,
+      bestMistakes: null,
+      bestCompletedAt: null,
+      lastAttemptAt: null
+    };
+    const next = {
+      ...prior,
+      attempts: prior.attempts + 1,
+      mistakes: prior.mistakes + (attempt.correct ? 0 : 1),
+      lastAttemptAt: attemptedAt.toISOString()
+    };
+    let score = null;
+    if (attempt.correct) {
+      score = scoreTrainingChallenge({
+        difficulty: expected.problem.difficulty,
+        mistakes: attempt.mistakes,
+        elapsedSeconds: attempt.elapsedSeconds
+      });
+      next.completions += 1;
+      if (next.bestScore === null || score > next.bestScore
+        || (score === next.bestScore && attempt.elapsedSeconds < next.bestTimeSeconds)) {
+        next.bestScore = score;
+        next.bestTimeSeconds = Math.floor(attempt.elapsedSeconds);
+        next.bestMistakes = attempt.mistakes;
+        next.bestCompletedAt = attemptedAt.toISOString();
+      }
+    }
+    const updatedProgress = {
+      ...progress,
+      challenges: { ...progress.challenges, [date]: next },
+      updatedAt: attemptedAt.toISOString()
+    };
+    if (!validateTrainingProgress(updatedProgress)) {
+      throw new Error("Recorded training attempt produced invalid progress.");
+    }
+    return { progress: updatedProgress, score };
+  }
+
+  function getTrainingRanking(progress) {
+    if (!validateTrainingProgress(progress)) {
+      throw new TypeError("Training progress does not match the current schema.");
+    }
+    return Object.entries(progress.challenges)
+      .filter(([, record]) => record.bestScore !== null)
+      .map(([date, record]) => ({
+        date,
+        problemId: record.problemId,
+        score: record.bestScore,
+        timeSeconds: record.bestTimeSeconds,
+        mistakes: record.bestMistakes
+      }))
+      .sort((left, right) => right.score - left.score
+        || left.timeSeconds - right.timeSeconds
+        || right.date.localeCompare(left.date));
+  }
+
+  function createTrainingProgressRepository(storage) {
+    const target = storage === undefined ? globalThis.localStorage : storage;
+    if (!target || typeof target.getItem !== "function" || typeof target.setItem !== "function") {
+      throw new TypeError("Training progress storage must provide getItem and setItem.");
+    }
+    return Object.freeze({
+      load() {
+        const serialized = target.getItem(TRAINING_PROGRESS_STORAGE_KEY);
+        if (serialized === null) return createEmptyTrainingProgress();
+        let progress;
+        try {
+          progress = JSON.parse(serialized);
+        } catch (error) {
+          throw new Error("Saved training progress is not valid JSON.", { cause: error });
+        }
+        if (!validateTrainingProgress(progress)) {
+          throw new Error("Saved training progress does not match the current schema.");
+        }
+        return progress;
+      },
+      save(progress) {
+        if (!validateTrainingProgress(progress)) {
+          throw new TypeError("Training progress does not match the current schema.");
+        }
+        const updated = { ...progress, updatedAt: new Date().toISOString() };
+        target.setItem(TRAINING_PROGRESS_STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      }
+    });
+  }
+
   function createTutorContext({ courseId = COURSE.id, lessonId, exerciseId = null, grid = null,
     progress = createEmptyProgress() } = {}) {
     const course = getCourse(courseId);
@@ -685,9 +993,20 @@
     CONTENT_SCHEMA_VERSION,
     PROGRESS_SCHEMA_VERSION,
     PROGRESS_STORAGE_KEY,
+    TRAINING_PROGRESS_SCHEMA_VERSION,
+    TRAINING_PROGRESS_STORAGE_KEY,
     getCourse,
     getLesson,
     getExercise,
+    getTrainingProblems,
+    getTrainingProblem,
+    getDailyChallenge,
+    scoreTrainingChallenge,
+    createEmptyTrainingProgress,
+    validateTrainingProgress,
+    recordTrainingAttempt,
+    getTrainingRanking,
+    createTrainingProgressRepository,
     createTutorContext,
     candidateDigits,
     findDeductions,

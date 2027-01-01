@@ -14,6 +14,25 @@ test("the Sudoku Fundamentals path has seven valid, ordered lessons", () => {
   assert.equal(learning.getLesson("missing-lesson"), null);
 });
 
+test("the Sudoku training library provides validated problems and a date-stable daily challenge", () => {
+  const problems = learning.getTrainingProblems();
+  assert.equal(problems.length, 6);
+  assert.equal(new Set(problems.map(problem => problem.id)).size, problems.length);
+  assert.equal(problems.every(problem => problem.category === "sudoku"), true);
+  for (const problem of problems) {
+    const fullProblem = learning.getTrainingProblem(problem.id);
+    assert.equal(fullProblem.exercise.grid.length, 9);
+    assert.equal(fullProblem.validationRule.techniqueId, problem.expectedTechniques[0]);
+    assert.ok(fullProblem.solution.moves.length > 0);
+    assert.ok(fullProblem.explanation.length > 0);
+  }
+
+  const today = learning.getDailyChallenge("2027-01-01");
+  assert.equal(learning.getDailyChallenge("2027-01-01").problem.id, today.problem.id);
+  assert.notEqual(learning.getDailyChallenge("2027-01-02").problem.id, today.problem.id);
+  assert.throws(() => learning.getDailyChallenge("2027-02-30"), /invalid/);
+});
+
 test("candidate analysis accepts legal candidates without claiming they are deductions", () => {
   const exercise = learning.getExercise("candidate-analysis");
   assert.deepEqual(learning.candidateDigits(exercise.grid, 0, 3), [1, 2, 4]);
@@ -78,6 +97,47 @@ test("the local progress repository validates and reloads saved progress", () =>
 
   values.set(learning.PROGRESS_STORAGE_KEY, "{invalid");
   assert.throws(() => repository.load(), /not valid JSON/);
+});
+
+test("daily challenge results persist locally and rank by score then time", () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  const repository = learning.createTrainingProgressRepository(storage);
+  const challenge = learning.getDailyChallenge("2027-01-01");
+  const initial = repository.load();
+  const missed = learning.recordTrainingAttempt(initial, challenge, {
+    correct: false, mistakes: 1, elapsedSeconds: 10
+  }, new Date("2027-01-01T10:00:00.000Z"));
+  const solved = learning.recordTrainingAttempt(missed.progress, challenge, {
+    correct: true, mistakes: 1, elapsedSeconds: 45
+  }, new Date("2027-01-01T10:01:00.000Z"));
+
+  assert.equal(solved.score, learning.scoreTrainingChallenge({
+    difficulty: challenge.problem.difficulty, mistakes: 1, elapsedSeconds: 45
+  }));
+  assert.equal(solved.progress.challenges[challenge.date].attempts, 2);
+  assert.equal(solved.progress.challenges[challenge.date].mistakes, 1);
+  assert.equal(solved.progress.challenges[challenge.date].completions, 1);
+
+  const faster = learning.recordTrainingAttempt(solved.progress, challenge, {
+    correct: true, mistakes: 0, elapsedSeconds: 10
+  }, new Date("2027-01-01T10:02:00.000Z"));
+  assert.ok(faster.progress.challenges[challenge.date].bestScore > solved.score);
+  assert.equal(learning.getTrainingRanking(faster.progress)[0].timeSeconds, 10);
+  const saved = repository.save(faster.progress);
+  assert.equal(repository.load().challenges[challenge.date].bestScore,
+    saved.challenges[challenge.date].bestScore);
+
+  const invalidStorage = new Map([[learning.TRAINING_PROGRESS_STORAGE_KEY, "{invalid"]]);
+  const invalidRepository = learning.createTrainingProgressRepository({
+    getItem: key => invalidStorage.get(key) ?? null,
+    setItem: (key, value) => invalidStorage.set(key, value)
+  });
+  assert.throws(() => invalidRepository.load(), /not valid JSON/);
+  assert.equal(invalidStorage.get(learning.TRAINING_PROGRESS_STORAGE_KEY), "{invalid");
 });
 
 test("tutor context is structured, puzzle-aware, and excludes solution data", () => {

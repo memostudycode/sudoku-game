@@ -59,7 +59,17 @@ Phase 2 is complete. Learning Mode builds on the existing Sudoku game with a str
 - Completed lessons and exercise attempts are stored in this browser under `sudokuLearningProgress`. There are no accounts or sync; clearing browser storage removes this local progress.
 - A structured tutor-context interface is available for future work, but Learning Mode makes no AI or network request.
 
-The learning logic and local progress storage have focused tests. Run them with Node.js:
+## Training & Challenges (Phase 3 in progress)
+The first Phase 3 milestone adds a reusable local Sudoku training library and a daily challenge.
+
+- The library currently contains six Sudoku problems with unique IDs, difficulty, learning objectives, expected techniques, puzzle data, and deduction-based validation.
+- The daily challenge selects a library problem deterministically for the local calendar date, so it remains the same throughout that day.
+- Correct deductions earn a local score based on difficulty, mistakes, and elapsed time: 100/150/200 base points for beginner/intermediate/advanced, minus 10 per mistake and 5 per 30 seconds, with a minimum of zero.
+- Daily scores and the top five personal bests are saved in this browser under `sudokuTrainingProgress`. There is no global leaderboard or network service.
+
+Weekly and special challenges, broader training sets, and community competition remain future Phase 3 work. Global leaderboards and multiplayer would require backend infrastructure.
+
+The learning and training logic and local progress storage have focused tests. Run them with Node.js:
 ```sh
 node --test learning.test.js
 ```
