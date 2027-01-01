@@ -417,6 +417,19 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .training-problem-item p{margin-top:3px}
 .training-problem-item button{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer}
 .training-problem-item button:hover{border-color:var(--accent)}
+.achievement-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px;list-style:none}
+.achievement-item{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-soft);opacity:.72}
+.achievement-item.unlocked{border-color:var(--accent);opacity:1}
+.achievement-item strong{display:block;font-size:13px}
+.achievement-item p,.achievement-item time{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.4}
+.history-calendar{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);grid-auto-columns:10px;gap:4px;overflow-x:auto;margin:12px 0}
+.history-calendar-day{display:block;width:10px;height:10px;border-radius:2px;background:var(--surface-soft)}
+.history-calendar-day.level-1{background:var(--accent);opacity:.3}
+.history-calendar-day.level-2{background:var(--accent);opacity:.62}
+.history-calendar-day.level-3{background:var(--accent)}
+.history-event-list{display:grid;gap:7px;margin-top:12px;list-style:none}
+.history-event-item{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--surface-soft);font-size:12px}
+.history-event-item time{flex:none;color:var(--muted)}
 .learning-lesson-list button{display:flex;width:100%;align-items:center;gap:9px;padding:10px;border:1px solid transparent;border-radius:10px;background:var(--surface-soft);text-align:left;cursor:pointer}
 .learning-lesson-list button:hover:not(:disabled),.learning-lesson-list button[aria-current="true"]{border-color:var(--accent)}
 .learning-lesson-list button:disabled{cursor:not-allowed;opacity:.55}
@@ -975,7 +988,7 @@ const learningTranslations = {
     learningCheckAnswer:"Check answer",learningBackToLesson:"Back to lesson",learningTryAgain:"Not quite.",
     learningCorrect:"Correct. {reason}",learningCandidateCorrect:"That is a valid candidate. {reason}",
     learningNoExercise:"This lesson has no practice exercise yet.",learningReadFirst:"Read the lesson before starting its exercise.",
-    learningAllDone:"You have completed every lesson in this path.",learningSaveError:"Learning or challenge progress could not be saved or loaded.",
+    learningAllDone:"You have completed every lesson in this path.",learningSaveError:"Learning progress, challenge scores, or history could not be saved or loaded.",
     learningPathProgress:"{count} of {total} lessons completed",learningNext:"Recommended next lesson",
     learningNoLessons:"Choose a lesson to get started.",learningOverview:"Overview",learningPaths:"Learning paths",
     learningContinue:"Continue learning",learningRecent:"Recently completed",
@@ -989,7 +1002,17 @@ const learningTranslations = {
     trainingBack:"← Learning Overview",trainingObjective:"Objective: {objective}",
     trainingComplete:"Challenge complete!",
     trainingResult:"{score} points · {time} sec · {mistakes} mistakes",
-    trainingBeginner:"Beginner",trainingIntermediate:"Intermediate",trainingAdvanced:"Advanced"
+    trainingBeginner:"Beginner",trainingIntermediate:"Intermediate",trainingAdvanced:"Advanced",
+    achievementTitle:"Achievements",achievementCount:"{count} of {total} unlocked",
+    achievementNoUnlocked:"No achievements unlocked yet.",achievementUnlockedOn:"Unlocked {date}",
+    historyTitle:"sudo-history",historyPrivacy:"Private to this browser. Only meaningful learning activity is recorded.",
+    historyCalendarLabel:"Learning activity over the last 12 weeks",historyActiveDays:"{count} active days",
+    historyEmpty:"No learning activity yet.",historyCellCount:"{date}: {count} activities",
+    historyEventLesson:"Lesson completed: {title}",historyEventExerciseCorrect:"Correct practice: {title}",
+    historyEventExerciseAttempt:"Practice attempt: {title}",historyEventChallengeStart:"Started daily challenge: {title}",
+    historyEventChallengeComplete:"Completed daily challenge: {title} ({score} pts)",
+    historyEventPuzzle:"Solved {difficulty} Sudoku ({score} pts)",historyEventStrategy:"Technique mastered: {technique}",
+    historyEventMilestone:"Milestone reached: Sudoku Fundamentals",historyEventAchievement:"Achievement unlocked: {title}"
   },
   "zh-CN": {
     gameSection:"游戏",learningSection:"学习",learningTitle:"学习模式",
@@ -1005,7 +1028,7 @@ const learningTranslations = {
     learningCheckAnswer:"检查答案",learningBackToLesson:"返回课程",learningTryAgain:"还不正确。",
     learningCorrect:"正确。{reason}",learningCandidateCorrect:"这是有效候选数。{reason}",
     learningNoExercise:"本课程暂时没有练习。",learningReadFirst:"请先阅读课程内容，再开始练习。",
-    learningAllDone:"你已完成此学习路径的所有课程。",learningSaveError:"无法读取或保存学习进度及挑战记录。",
+    learningAllDone:"你已完成此学习路径的所有课程。",learningSaveError:"无法读取或保存学习进度、挑战分数或学习历史。",
     learningPathProgress:"已完成 {count} / {total} 节课",learningNext:"推荐的下一课",
     learningNoLessons:"选择一节课程开始学习。",learningOverview:"概览",learningPaths:"学习路径",
     learningContinue:"继续学习",learningRecent:"最近完成",
@@ -1019,7 +1042,17 @@ const learningTranslations = {
     trainingBack:"← 返回学习概览",trainingObjective:"目标：{objective}",
     trainingComplete:"挑战完成！",
     trainingResult:"{score} 分 · {time} 秒 · {mistakes} 次错误",
-    trainingBeginner:"入门",trainingIntermediate:"进阶",trainingAdvanced:"高级"
+    trainingBeginner:"入门",trainingIntermediate:"进阶",trainingAdvanced:"高级",
+    achievementTitle:"成就",achievementCount:"已解锁 {count} / {total}",
+    achievementNoUnlocked:"尚未解锁成就。",achievementUnlockedOn:"解锁日期：{date}",
+    historyTitle:"sudo-history",historyPrivacy:"仅保存在此浏览器中，只记录有意义的学习活动。",
+    historyCalendarLabel:"过去 12 周的学习活动",historyActiveDays:"活跃 {count} 天",
+    historyEmpty:"还没有学习活动。",historyCellCount:"{date}：{count} 项活动",
+    historyEventLesson:"完成课程：{title}",historyEventExerciseCorrect:"正确练习：{title}",
+    historyEventExerciseAttempt:"练习记录：{title}",historyEventChallengeStart:"开始每日挑战：{title}",
+    historyEventChallengeComplete:"完成每日挑战：{title}（{score} 分）",
+    historyEventPuzzle:"完成 {difficulty} 数独（{score} 分）",historyEventStrategy:"掌握技巧：{technique}",
+    historyEventMilestone:"达成里程碑：数独基础",historyEventAchievement:"解锁成就：{title}"
   },
   ja: {
     gameSection:"ゲーム",learningSection:"学習",learningTitle:"学習モード",
@@ -1035,7 +1068,7 @@ const learningTranslations = {
     learningCheckAnswer:"答えを確認",learningBackToLesson:"レッスンに戻る",learningTryAgain:"もう一度考えてみましょう。",
     learningCorrect:"正解です。{reason}",learningCandidateCorrect:"有効な候補です。{reason}",
     learningNoExercise:"このレッスンにはまだ練習問題がありません。",learningReadFirst:"練習の前にレッスンを読んでください。",
-    learningAllDone:"この学習パスのすべてのレッスンを完了しました。",learningSaveError:"学習やチャレンジの進捗を読み込めないか保存できませんでした。",
+    learningAllDone:"この学習パスのすべてのレッスンを完了しました。",learningSaveError:"学習の進捗、チャレンジスコア、学習履歴を読み込めないか保存できませんでした。",
     learningPathProgress:"{total} レッスン中 {count} 完了",learningNext:"次のおすすめレッスン",
     learningNoLessons:"レッスンを選んで学習を始めましょう。",learningOverview:"概要",learningPaths:"学習パス",
     learningContinue:"学習を続ける",learningRecent:"最近完了したレッスン",
@@ -1049,7 +1082,17 @@ const learningTranslations = {
     trainingBack:"← 学習概要に戻る",trainingObjective:"目標：{objective}",
     trainingComplete:"チャレンジ完了！",
     trainingResult:"{score} 点 · {time} 秒 · ミス {mistakes} 回",
-    trainingBeginner:"初級",trainingIntermediate:"中級",trainingAdvanced:"上級"
+    trainingBeginner:"初級",trainingIntermediate:"中級",trainingAdvanced:"上級",
+    achievementTitle:"実績",achievementCount:"{total} 件中 {count} 件解除",
+    achievementNoUnlocked:"まだ実績はありません。",achievementUnlockedOn:"解除日：{date}",
+    historyTitle:"sudo-history",historyPrivacy:"このブラウザー内に保存され、意味のある学習活動だけを記録します。",
+    historyCalendarLabel:"過去 12 週間の学習活動",historyActiveDays:"活動日数：{count} 日",
+    historyEmpty:"学習活動はまだありません。",historyCellCount:"{date}：活動 {count} 件",
+    historyEventLesson:"レッスン完了：{title}",historyEventExerciseCorrect:"正解した練習：{title}",
+    historyEventExerciseAttempt:"練習に挑戦：{title}",historyEventChallengeStart:"デイリーチャレンジ開始：{title}",
+    historyEventChallengeComplete:"デイリーチャレンジ完了：{title}（{score} 点）",
+    historyEventPuzzle:"{difficulty} 数独をクリア（{score} 点）",historyEventStrategy:"手筋を習得：{technique}",
+    historyEventMilestone:"マイルストーン達成：数独の基礎",historyEventAchievement:"実績解除：{title}"
   },
   ko: {
     gameSection:"게임",learningSection:"학습",learningTitle:"학습 모드",
@@ -1065,7 +1108,7 @@ const learningTranslations = {
     learningCheckAnswer:"답 확인",learningBackToLesson:"수업으로 돌아가기",learningTryAgain:"아직 정답이 아닙니다.",
     learningCorrect:"정답입니다. {reason}",learningCandidateCorrect:"유효한 후보입니다. {reason}",
     learningNoExercise:"이 수업에는 아직 연습 문제가 없습니다.",learningReadFirst:"연습을 시작하기 전에 수업을 읽으세요.",
-    learningAllDone:"이 학습 경로의 모든 수업을 완료했습니다.",learningSaveError:"학습 또는 챌린지 진행 상황을 불러오거나 저장할 수 없습니다.",
+    learningAllDone:"이 학습 경로의 모든 수업을 완료했습니다.",learningSaveError:"학습 진행, 챌린지 점수 또는 기록을 불러오거나 저장할 수 없습니다.",
     learningPathProgress:"전체 {total}개 중 {count}개 수업 완료",learningNext:"다음 추천 수업",
     learningNoLessons:"수업을 선택해 학습을 시작하세요.",learningOverview:"개요",learningPaths:"학습 경로",
     learningContinue:"학습 계속하기",learningRecent:"최근 완료한 수업",
@@ -1079,7 +1122,17 @@ const learningTranslations = {
     trainingBack:"← 학습 개요로",trainingObjective:"목표: {objective}",
     trainingComplete:"챌린지 완료!",
     trainingResult:"{score}점 · {time}초 · 실수 {mistakes}회",
-    trainingBeginner:"초급",trainingIntermediate:"중급",trainingAdvanced:"고급"
+    trainingBeginner:"초급",trainingIntermediate:"중급",trainingAdvanced:"고급",
+    achievementTitle:"업적",achievementCount:"{total}개 중 {count}개 달성",
+    achievementNoUnlocked:"아직 달성한 업적이 없습니다.",achievementUnlockedOn:"달성일: {date}",
+    historyTitle:"sudo-history",historyPrivacy:"이 브라우저에만 저장되며 의미 있는 학습 활동만 기록합니다.",
+    historyCalendarLabel:"지난 12주간의 학습 활동",historyActiveDays:"활동한 날 {count}일",
+    historyEmpty:"아직 학습 활동이 없습니다.",historyCellCount:"{date}: 활동 {count}개",
+    historyEventLesson:"수업 완료: {title}",historyEventExerciseCorrect:"정답 연습: {title}",
+    historyEventExerciseAttempt:"연습 시도: {title}",historyEventChallengeStart:"일일 챌린지 시작: {title}",
+    historyEventChallengeComplete:"일일 챌린지 완료: {title} ({score}점)",
+    historyEventPuzzle:"{difficulty} 스도쿠 해결 ({score}점)",historyEventStrategy:"기술 숙달: {technique}",
+    historyEventMilestone:"마일스톤 달성: 스도쿠 기초",historyEventAchievement:"업적 달성: {title}"
   }
 };
 
@@ -1257,6 +1310,9 @@ let learningStorageError = null;
 let trainingProgress = SudokuLearning.createEmptyTrainingProgress();
 let trainingProgressRepository = null;
 let trainingStorageError = null;
+let sudoHistory = SudokuLearning.createEmptyHistory();
+let historyRepository = null;
+let historyStorageError = null;
 let currentLearningLessonId = null;
 let currentLearningExerciseId = null;
 let currentLearningView = "overview";
@@ -1444,9 +1500,26 @@ function hasCompletedLearningExercise(lesson){
   return !lesson.exercise || (learningProgress.exercises[lesson.exercise.id]?.correct || 0) > 0;
 }
 function updateLearningStorageNotice(){
-  const hasError=Boolean(learningStorageError||trainingStorageError);
+  const hasError=Boolean(learningStorageError||trainingStorageError||historyStorageError);
   learningStorageNoticeEl.classList.toggle("hidden",!hasError);
   learningStorageNoticeEl.textContent=hasError?learningText("learningSaveError"):"";
+}
+function recordLearningHistoryEvent(type,payload){
+  if(historyStorageError||!historyRepository){
+    updateLearningStorageNotice();
+    return false;
+  }
+  try{
+    const recorded=SudokuLearning.recordHistoryEvent(sudoHistory,type,payload);
+    sudoHistory=historyRepository.save(recorded.history);
+    updateLearningStorageNotice();
+    return true;
+  }catch(error){
+    historyStorageError=error;
+    console.error("Could not save Sudoku learning history.",error);
+    updateLearningStorageNotice();
+    return false;
+  }
 }
 function createLearningElement(tag,className,text){
   const element=document.createElement(tag);
@@ -1584,6 +1657,7 @@ function renderLearningOverview(course,lessons,completedCount){
   recentCard.appendChild(recent);
   learningOverviewEl.appendChild(recentCard);
   renderTrainingOverviewCards();
+  renderPersonalDevelopmentCards();
 }
 function renderTrainingOverviewCards(){
   const challenge=SudokuLearning.getDailyChallenge(new Date());
@@ -1651,6 +1725,114 @@ function renderTrainingOverviewCards(){
   rankingCard.appendChild(rankingList);
   learningOverviewEl.appendChild(rankingCard);
 }
+function renderPersonalDevelopmentCards(){
+  const achievements=SudokuLearning.getAchievements(sudoHistory);
+  const unlockedCount=achievements.filter(achievement=>achievement.unlockedAt).length;
+  const achievementCard=createLearningElement("section","learning-dashboard-card");
+  achievementCard.appendChild(createLearningElement("h3","",learningText("achievementTitle")));
+  achievementCard.appendChild(createLearningElement("p","",
+    learningText("achievementCount",{count:unlockedCount,total:achievements.length})));
+  if(unlockedCount===0){
+    achievementCard.appendChild(createLearningElement("p","learning-muted",
+      learningText("achievementNoUnlocked")));
+  }
+  const achievementList=createLearningElement("ul","achievement-list");
+  for(const achievement of achievements){
+    const unlocked=Boolean(achievement.unlockedAt);
+    const item=createLearningElement("li",`achievement-item${unlocked?" unlocked":""}`);
+    const title=createLearningElement("strong","",achievement.title);
+    item.appendChild(title);
+    item.appendChild(createLearningElement("p","",achievement.description));
+    if(unlocked){
+      item.appendChild(createLearningElement("time","",
+        learningText("achievementUnlockedOn",{date:new Intl.DateTimeFormat(currentLanguage,{dateStyle:"medium"})
+          .format(new Date(achievement.unlockedAt))})));
+    }
+    achievementList.appendChild(item);
+  }
+  achievementCard.appendChild(achievementList);
+  learningOverviewEl.appendChild(achievementCard);
+
+  const historyCard=createLearningElement("section","learning-dashboard-card");
+  historyCard.appendChild(createLearningElement("h3","",learningText("historyTitle")));
+  historyCard.appendChild(createLearningElement("p","",learningText("historyPrivacy")));
+  const calendar=SudokuLearning.getHistoryCalendar(sudoHistory,12,new Date());
+  const calendarGrid=createLearningElement("div","history-calendar");
+  calendarGrid.setAttribute("role","img");
+  calendarGrid.setAttribute("aria-label",learningText("historyCalendarLabel"));
+  for(const day of calendar){
+    const level=day.count===0?0:day.count===1?1:day.count<4?2:3;
+    const cell=createLearningElement("span",`history-calendar-day level-${level}`);
+    const accessibleLabel=learningText("historyCellCount",{
+      date:new Intl.DateTimeFormat(currentLanguage,{dateStyle:"medium"})
+        .format(new Date(`${day.date}T00:00:00`)),
+      count:day.count
+    });
+    cell.title=accessibleLabel;
+    cell.setAttribute("aria-label",accessibleLabel);
+    calendarGrid.appendChild(cell);
+  }
+  historyCard.appendChild(calendarGrid);
+  historyCard.appendChild(createLearningElement("p","learning-muted",
+    learningText("historyActiveDays",{count:calendar.filter(day=>day.count>0).length})));
+  const activityList=createLearningElement("ul","history-event-list");
+  const recentEvents=SudokuLearning.getRecentHistory(sudoHistory,8);
+  if(recentEvents.length===0){
+    activityList.appendChild(createLearningElement("li","",learningText("historyEmpty")));
+  }else{
+    for(const event of recentEvents){
+      const item=createLearningElement("li","history-event-item");
+      item.appendChild(createLearningElement("span","",describeLearningHistoryEvent(event)));
+      const time=createLearningElement("time","",
+        new Intl.DateTimeFormat(currentLanguage,{dateStyle:"medium",timeStyle:"short"})
+          .format(new Date(event.occurredAt)));
+      time.dateTime=event.occurredAt;
+      item.appendChild(time);
+      activityList.appendChild(item);
+    }
+  }
+  historyCard.appendChild(activityList);
+  learningOverviewEl.appendChild(historyCard);
+}
+function describeLearningHistoryEvent(event){
+  const payload=event.payload;
+  if(event.type==="lesson.completed"){
+    const lesson=SudokuLearning.getLesson(payload.lessonId);
+    return learningText("historyEventLesson",{title:lesson?lesson.title:payload.lessonId});
+  }
+  if(event.type==="exercise.attempted"){
+    const problem=SudokuLearning.getTrainingProblem(payload.exerciseId);
+    const key=payload.correct?"historyEventExerciseCorrect":"historyEventExerciseAttempt";
+    return learningText(key,{title:problem?problem.title:payload.exerciseId});
+  }
+  if(event.type==="challenge.participated"){
+    const problem=SudokuLearning.getTrainingProblem(payload.problemId);
+    return learningText("historyEventChallengeStart",{title:problem?problem.title:payload.problemId});
+  }
+  if(event.type==="challenge.completed"){
+    const problem=SudokuLearning.getTrainingProblem(payload.problemId);
+    return learningText("historyEventChallengeComplete",{
+      title:problem?problem.title:payload.problemId,score:payload.score
+    });
+  }
+  if(event.type==="puzzle.solved"){
+    return learningText("historyEventPuzzle",{
+      difficulty:t(payload.difficulty),score:payload.score
+    });
+  }
+  if(event.type==="strategy.mastered"){
+    return learningText("historyEventStrategy",{technique:payload.techniqueId});
+  }
+  if(event.type==="learning.milestone") return learningText("historyEventMilestone");
+  if(event.type==="achievement.unlocked"){
+    const achievement=SudokuLearning.getAchievements(sudoHistory)
+      .find(item=>item.id===payload.achievementId);
+    return learningText("historyEventAchievement",{
+      title:achievement?achievement.title:payload.achievementId
+    });
+  }
+  return event.type;
+}
 function startTrainingProblem(problemId,challenge=null){
   const problem=SudokuLearning.getTrainingProblem(problemId);
   if(!problem) throw new Error(`Training problem is unavailable: ${problemId}`);
@@ -1664,6 +1846,12 @@ function startTrainingProblem(problemId,challenge=null){
   selectedLearningCell={...problem.exercise.focus};
   selectedLearningDigit=null;
   learningFeedback={result:"",message:""};
+  if(challenge){
+    recordLearningHistoryEvent("challenge.participated",{
+      challengeId:challenge.id,
+      problemId:challenge.problem.id
+    });
+  }
   renderLearningHub();
 }
 function returnToLearningOverview(){
@@ -1852,6 +2040,11 @@ function submitLearningAnswer(){
     :SudokuLearning.evaluateGuess(exercise.grid,exercise.techniqueId,{
       ...selectedLearningCell,digit:selectedLearningDigit
     });
+  recordLearningHistoryEvent("exercise.attempted",{
+    exerciseId:exercise.id,
+    techniqueId:exercise.techniqueId,
+    correct:result.correct
+  });
   if(currentTrainingChallenge){
     if(!result.correct) trainingSessionMistakes+=1;
     const elapsedSeconds=Math.max(0,Math.floor((Date.now()-(trainingStartedAt||Date.now()))/1000));
@@ -1868,6 +2061,13 @@ function submitLearningAnswer(){
         elapsedSeconds,
         mistakes:trainingSessionMistakes
       };
+      recordLearningHistoryEvent("challenge.completed",{
+        challengeId:currentTrainingChallenge.id,
+        problemId:currentTrainingChallenge.problem.id,
+        score:recorded.score,
+        elapsedSeconds,
+        mistakes:trainingSessionMistakes
+      });
     }
   }else if(!currentTrainingProblem){
     const previous=learningProgress.exercises[exercise.id]||{attempts:0,correct:0,lastAttemptAt:null};
@@ -1887,7 +2087,12 @@ function submitLearningAnswer(){
 function completeLearningLesson(lesson){
   if(!hasCompletedLearningExercise(lesson)) return;
   learningProgress.lessons[lesson.id]={completedAt:new Date().toISOString()};
-  persistLearningProgress();
+  if(persistLearningProgress()){
+    recordLearningHistoryEvent("lesson.completed",{
+      courseId:"sudoku-fundamentals",
+      lessonId:lesson.id
+    });
+  }
   const next=getLearningLessons().find(item=>!learningProgress.lessons[item.id]&&isLearningLessonUnlocked(item));
   currentLearningLessonId=(next||lesson).id;
   currentLearningExerciseId=null;
@@ -2200,6 +2405,12 @@ function completeCurrentGame(){
   };
   gameRecords.push(record);
   saveGameRecords();
+  recordLearningHistoryEvent("puzzle.solved",{
+    difficulty:record.difficulty,
+    mode:record.mode,
+    score:record.score,
+    durationSeconds:record.durationSeconds
+  });
   gameStats.totalPlay = (gameStats.totalPlay || 0)+1;
   if(isTimeMode){
     const usedSeconds = getCurrentTimerSeconds();
@@ -2620,6 +2831,14 @@ function initGame(){
     trainingStorageError=error;
     trainingProgress=SudokuLearning.createEmptyTrainingProgress();
     console.error("Could not load Sudoku training progress.",error);
+  }
+  try{
+    historyRepository=SudokuLearning.createHistoryRepository();
+    sudoHistory=historyRepository.load();
+  }catch(error){
+    historyStorageError=error;
+    sudoHistory=SudokuLearning.createEmptyHistory();
+    console.error("Could not load Sudoku history.",error);
   }
   updateLearningStorageNotice();
   updateLanguage();
