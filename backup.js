@@ -104,12 +104,16 @@
       const exercises = {};
       for (const key of Object.keys({...x.exercises,...y.exercises})) {
         const l = x.exercises[key] || {}, r = y.exercises[key] || {};
-        const attempts = events.filter(e => e.type === 'exercise.attempted' && e.payload.exerciseId === key && !e.payload.challengeDate);
+        const attempts = events.filter(e => e.type === 'exercise.attempted' && e.payload.exerciseId === key && e.payload.lessonAttempt);
         const correct = Math.max(l.correct || 0,r.correct || 0,attempts.filter(e => e.payload.correct).length);
         exercises[key] = {correct, attempts:Math.max(correct,l.attempts || 0,r.attempts || 0,attempts.length),
           lastAttemptAt:latest(l.lastAttemptAt,r.lastAttemptAt)};
       }
-      out[learning] = {...x,lessons:{...y.lessons,...x.lessons},exercises,updatedAt:latest(x.updatedAt,y.updatedAt)};
+      const lessons = {...y.lessons,...x.lessons};
+      for (const key of Object.keys(lessons)) {
+        if (Date.parse(y.lessons[key]?.completedAt) > Date.parse(x.lessons[key]?.completedAt)) lessons[key] = y.lessons[key];
+      }
+      out[learning] = {...x,lessons,exercises,updatedAt:latest(x.updatedAt,y.updatedAt)};
     }
     if (out[training]) {
       const x = a[training] || L.createEmptyTrainingProgress(), y = b[training] || L.createEmptyTrainingProgress();
@@ -119,7 +123,8 @@
         const attempts = events.filter(e => e.type === 'exercise.attempted' && e.payload.challengeDate === date);
         const mistakes = Math.max(l.mistakes,r.mistakes,attempts.filter(e => !e.payload.correct).length);
         const completions = Math.max(l.completions,r.completions,attempts.filter(e => e.payload.correct).length);
-        const best = [l,r].sort((p,q) => (q.bestScore ?? -1)-(p.bestScore ?? -1) || p.bestTimeSeconds-q.bestTimeSeconds)[0];
+        const best = [l,r].sort((p,q) => (q.bestScore ?? -1)-(p.bestScore ?? -1) || p.bestTimeSeconds-q.bestTimeSeconds
+          || p.bestMistakes-q.bestMistakes || String(p.bestCompletedAt).localeCompare(String(q.bestCompletedAt)))[0];
         challenges[date] = {...best,mistakes,completions,attempts:Math.max(l.attempts,r.attempts,mistakes+completions),
           lastAttemptAt:latest(l.lastAttemptAt,r.lastAttemptAt)};
       }

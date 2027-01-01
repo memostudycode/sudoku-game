@@ -78,6 +78,9 @@
     if (!uid || started) return;
     started = true;
     setTimeout(async () => {
+      if (document.readyState === 'loading') {
+        await new Promise(resolve => document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+      }
       message('Signed in: ' + session.user.email);
       if (guest.getItem('passwordRecovery')) {
         guest.metadata('passwordRecovery',null);

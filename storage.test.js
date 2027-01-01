@@ -5,6 +5,7 @@ require('./puzzle-engines');
 require('./nonogram-engine');
 require('./learning');
 require('./backup');
+require('./sync');
 const B = SudokuBackup;
 test('validated import, confirmation, repeat merge, replacement and rollback', () => {
   const store = SudokuStorage.create(memory());
@@ -45,4 +46,31 @@ test('blocked browser storage keeps session changes and signals failure', () => 
   store.setItem('sudokuLanguage','ko');
   assert.equal(store.getItem('sudokuLanguage'),'ko');
   assert.ok(store.status.error);
+});
+test('in-flight changes survive acknowledgment; stale sessions and failed writes retain the queue',async () => {
+  const store = SudokuStorage.create(memory(),'alice');
+  store.setItem('sudokuTheme','dark');
+  const cloud = {owner:'alice',progress:{},events:[],records:[],preferences:{},revision:0};
+  const rpc = async name => {
+    if (name === 'platform_snapshot') return {data:cloud};
+    store.setItem('sudokuTheme','light');
+    return {data:1};
+  };
+  await SudokuSync.sync(store,{rpc});
+  assert.equal(store.getItem('sudokuTheme'),'light');
+  cloud.owner = 'bob';
+  await assert.rejects(SudokuSync.sync(store,{rpc}),/Session/);
+  cloud.owner = 'alice';
+  await assert.rejects(SudokuSync.sync(store,{rpc:name=>name==='platform_snapshot'?{data:cloud}:{error:Error('conflict')}}),/conflict/);
+  assert.deepEqual(store.pending(),['sudokuTheme']);
+});
+test('quota failure rolls back partial import and preserves a private recovery copy', () => {
+  const driver = memory(), store = SudokuStorage.create(driver);
+  store.setItem('sudokuTheme','dark');
+  const save = driver.setItem;
+  driver.setItem = (key,v) => { if (key==='sudokuTheme' && v==='light') throw Error('quota'); save(key,v); };
+  const file = JSON.stringify({version:1,privateGame:false,data:{sudokuLanguage:'ko',sudokuTheme:'light'}});
+  assert.throws(()=>B.restore(store,file,'replace',()=>true));
+  assert.deepEqual(B.snapshot(SudokuStorage.create(driver)),{sudokuTheme:'dark'});
+  assert.ok(driver.getItem('rollback'));
 });

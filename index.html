@@ -2547,6 +2547,7 @@ function submitLearningAnswer(){
   recordLearningHistoryEvent("exercise.attempted",{
     exerciseId:exercise.id,
     challengeDate:currentTrainingChallenge?.date,
+    lessonAttempt:!currentTrainingChallenge && !currentTrainingProblem,
     techniqueId:exercise.techniqueId,
     correct:result.correct
   });
@@ -3367,6 +3368,11 @@ function refreshFromStorage(data){
   updateLanguage();
 }
 initGame();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./offline.js').catch(()=>{
+    document.getElementById('dataStatus').textContent='Offline reload unavailable.';
+  });
+}
 </script>
 </body>
 </html>
