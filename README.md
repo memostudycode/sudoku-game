@@ -41,13 +41,16 @@ Game progress, fastest record, total plays and unfinished game state persist via
 - Guided practice for candidates, singles, Naked Pairs, Pointing Pairs, and Box-Line Reduction
 - Technique-aware feedback that distinguishes a legal move from a logically proven move
 - Local learning progress, exercise attempts, recommendations, and recent completions
-- A structured context interface for future optional tutoring; no AI provider or network call is required
+- A local rule-based Sudoku tutor with explanations, progressive hints, diagnosis, and review; no AI provider or network call is required
 - Responsive, high-contrast Sudoku grid with clearer 3×3 box separators
 - Accessible quick guide available from the `?` help button
 - Keyboard navigation and number entry on the Sudoku grid
 - Row / column / 3×3 box cell highlight
 - Fully responsive layout (desktop & mobile)
 - Zero runtime dependencies; static files are ready for GitHub Pages
+
+## Roadmap Status: Phases 1–6 Complete
+The current roadmap has been delivered: the Sudoku foundation, Learning Mode and lessons, local training and daily challenges, achievements and private learning history, a rule-based tutor, and a second puzzle engine for Nonograms. The roadmap is complete without accounts, paid AI, or backend services. Cloud sync, global competition, optional AI-provider integration, and additional puzzle engines remain possible future expansions.
 
 ## Learning Mode (Phase 2)
 Phase 2 is complete. Learning Mode builds on the existing Sudoku game with a structured learning path, guided practice, and locally saved progress.
@@ -58,17 +61,17 @@ Phase 2 is complete. Learning Mode builds on the existing Sudoku game with a str
 - Feedback checks whether a move follows from the current logical deduction, not only whether it can fit in a completed Sudoku solution.
 - The Learning Hub shows path progress, recently completed activities, and a recommended next lesson.
 - Completed lessons and exercise attempts are stored in this browser under `sudokuLearningProgress`. There are no accounts or sync; clearing browser storage removes this local progress.
-- A structured tutor-context interface is available for future work, but Learning Mode makes no AI or network request.
+- The local rule-based tutor uses verified puzzle logic for explanations, hints, diagnosis, and review without AI or network requests.
 
-## Training & Challenges (Phase 3 in progress)
-The first Phase 3 milestone adds a reusable local Sudoku training library and a daily challenge.
+## Training & Challenges (Phase 3 complete)
+Phase 3 delivers a reusable local Sudoku training library and a date-stable daily challenge.
 
 - The library currently contains six Sudoku problems with unique IDs, difficulty, learning objectives, expected techniques, puzzle data, and deduction-based validation.
 - The daily challenge selects a library problem deterministically for the local calendar date, so it remains the same throughout that day.
 - Correct deductions earn a local score based on difficulty, mistakes, and elapsed time: 100/150/200 base points for beginner/intermediate/advanced, minus 10 per mistake and 5 per 30 seconds, with a minimum of zero.
 - Daily scores and the top five personal bests are saved in this browser under `sudokuTrainingProgress`. There is no global leaderboard or network service.
 
-Weekly and special challenges, broader training sets, and community competition remain future Phase 3 work. Global leaderboards and multiplayer would require backend infrastructure.
+Weekly and special challenges, a broader catalog, and community competition are potential future enhancements. Global leaderboards and multiplayer would require backend infrastructure.
 
 ## Personal Development (Phase 4 complete)
 Achievements and `sudo-history` are event-driven and private to this browser.
@@ -79,8 +82,8 @@ Achievements and `sudo-history` are event-driven and private to this browser.
 - History and unlocks are stored locally under `sudoHistory`; there are no accounts, public profiles, or synchronization. Clearing browser storage removes this local record.
 - Portable export/import remains a possible future enhancement; history is currently local to this browser.
 
-## AI Tutor (Phase 5 in progress)
-The first Phase 5 milestone adds an optional, rule-based tutor backed by the local Sudoku logic. No AI provider, API key, account, or network request is needed.
+## Rule-Based Tutor (Phase 5 complete)
+Phase 5 delivers a local tutor backed by verified Sudoku logic. No AI provider, API key, account, or network request is needed.
 
 - Explain the active technique using the lesson's verified reasoning.
 - Give up to three progressive hints: technique pattern, relevant cell, then a solver-verified move.

@@ -1,13 +1,17 @@
 # Sudoku Game | Update Record
 
-## Latest: Phase 6 Multiple Puzzle Engines Complete
-- Added a shared puzzle-engine registry with separate Sudoku and Nonogram catalogs and answer validators.
-- Added three authored 5×5 Nonogram puzzles; initialization verifies that each clue set has exactly one solution.
-- Added a Nonogram learning introduction, interactive fill/empty board, clue display, validated feedback, and progressive engine-backed hints.
-- Integrated Nonogram problems into the Learning Mode training library and private learning history.
-- Kept both puzzle engines client-side with no model downloads, backend, or network services.
+## Latest: Educational Puzzle Platform Roadmap Complete (Phases 1–6)
+- **Phase 1 — Sudoku foundation:** Existing client-side Sudoku generation, validation, six difficulties, practice and time play, local saves, statistics, themes, and localization.
+- **Phase 2 — Learning Mode:** Sudoku Fundamentals path, lessons, guided exercises, logical-deduction feedback, and locally saved progress.
+- **Phase 3 — Training and competition:** Sudoku training library, date-stable daily challenge, local scoring, and personal-best ranking.
+- **Phase 4 — Personal development:** Event-driven achievements and private, browser-local `sudo-history` with a meaningful-activity calendar.
+- **Phase 5 — Tutoring:** A rule-based Sudoku tutor with explanations, progressive verified hints, answer diagnosis, practice review, and recommendations; no AI provider required.
+- **Phase 6 — Puzzle expansion:** A shared puzzle-engine registry and three uniquely solvable Nonogram puzzles, with clue-based interaction, answer validation, and progressive hints.
+- All delivered features remain client-side; no account, backend, or model download is required.
 
-## Phase 5: Rule-Based Tutor (In Progress)
+The roadmap is complete for the currently defined scope. Cloud sync, global leaderboards, multiplayer, optional external AI, and additional puzzle engines remain future expansions.
+
+## Phase 5: Rule-Based Tutor (Complete)
 - Added an optional local tutor with technique explanations, progressive hints, answer diagnosis, progress review, and recommendations for another exercise.
 - Tutor hints are grounded in the verified Sudoku deduction engine and reveal progressively from a technique pattern to a specific move.
 - Tutor context includes the current puzzle, candidates, selection, technique, lesson, and prior attempts, while excluding solution data.
@@ -20,14 +24,14 @@
 - Kept history and achievements entirely in browser storage; no accounts, public profiles, or synchronization.
 - Expanded the dependency-free test suite to cover achievement unlocks, hidden badges, milestones, history validation, and local persistence.
 
-## Phase 3: Training Engine (In Progress)
+## Phase 3: Training Engine (Complete)
 - Added a reusable Sudoku training catalog with six uniquely identified problems, difficulty, objectives, expected techniques, puzzle data, and verified deduction rules.
 - Added a date-stable daily challenge that rotates through the local problem library.
 - Added local challenge scoring based on correctness, difficulty, mistakes, and elapsed time.
 - Added browser-local challenge records and a personal-best ranking. No accounts, backend, or network calls are required.
 - Expanded the dependency-free test suite to cover the training catalog, daily selection, scoring, ranking, and local storage.
 
-This is the first Phase 3 milestone. Weekly and special challenges, larger training sets, and community contests remain future work.
+Weekly and special challenges, larger training sets, and community contests remain possible future enhancements.
 
 ## Phase 2: Learning Mode Complete
 - Added the Learning Hub and the seven-lesson Sudoku Fundamentals path across three chapters.
@@ -41,7 +45,11 @@ This is the first Phase 3 milestone. Weekly and special challenges, larger train
 The existing Sudoku game remains the foundation. Learning Mode is a new part of the same application, not a replacement game mode.
 
 ## Roadmap
-- **Phase 3 - Training and local competition:** Continue with weekly and special challenges, more Sudoku problems, and later community contests. Global leaderboards and multiplayer require backend infrastructure.
+- **Phase 1 - Core Sudoku foundation (complete):** Existing client-side Sudoku gameplay and persistence.
+- **Phase 2 - Learning Mode (complete):** Sudoku Fundamentals lessons, guided exercises, feedback, and local progress.
+- **Phase 3 - Training and local competition (complete):** Sudoku training library, daily challenge, local scoring, and personal bests.
 - **Phase 4 - Personal development (complete):** Event-driven achievements and private local `sudo-history` are available. Portable export/import remains a possible future enhancement.
-- **Phase 5 - AI tutoring (in progress):** The rule-based tutor is the working foundation. Explore optional structured AI integration later while keeping core learning functional without a paid provider.
+- **Phase 5 - Tutoring (complete):** Rule-based explanations, progressive hints, diagnosis, and review work locally without a paid provider. Optional AI integration remains future work.
 - **Phase 6 - Expansion (complete):** The shared registry now supports Sudoku and Nonogram. Further puzzle categories can be added as independent engines.
+
+All six roadmap phases are complete for the defined client-side scope. Cloud synchronization, global competition, multiplayer, optional external AI, and more puzzle engines are separate future expansions.
