@@ -77,6 +77,7 @@
       byId.set(key,item);
     }
     return [...byId.values()].sort((x,y) => Date.parse(x.occurredAt || x.completedAt) - Date.parse(y.occurredAt || y.completedAt)
+      || Number(x.type === 'achievement.unlocked') - Number(y.type === 'achievement.unlocked')
       || stable(x).localeCompare(stable(y)));
   }
   function rebuild(events) {

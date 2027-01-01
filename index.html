@@ -862,6 +862,9 @@ button:disabled{cursor:not-allowed;opacity:.55}
       <button value="reset" formnovalidate>Send password reset</button>
     </form>
     <div id="signedIn" hidden>
+      <p id="syncStatus" role="status"></p>
+      <button id="migrateGuest">Copy guest progress</button><button id="syncNow">Sync now</button>
+      <div id="boardChoice" hidden><button id="keepLocal">Keep local puzzle</button><button id="useCloud">Use cloud puzzle</button></div>
       <label>Username <input id="accountName" maxlength="32"></label><button id="rename">Save name</button>
       <label>New password <input type="password" autocomplete="new-password" id="newPassword"></label>
       <button id="updatePassword">Change password</button>
@@ -882,6 +885,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <script src="auth.js"></script>
 <script src="learning.js"></script>
 <script src="backup.js"></script>
+<script src="sync.js"></script>
 <script>
 const translations = {
   en: {
@@ -3350,6 +3354,17 @@ function initGame(){
   }
   renderStatsUI();
   showHome();
+}
+function refreshFromStorage(data){
+  gameRecords=data.sudokuGameRecords || [];
+  gameStats=data.sudokuStats || {fastest:null,totalPlay:0,starRec:0};
+  learningProgress=data.sudokuLearningProgress || SudokuLearning.createEmptyProgress();
+  trainingProgress=data.sudokuTrainingProgress || SudokuLearning.createEmptyTrainingProgress();
+  sudoHistory=data.sudoHistory || SudokuLearning.createEmptyHistory();
+  currentLanguage=data.sudokuLanguage || "en";
+  currentTheme=data.sudokuTheme || "light";
+  resumeGameBtn.classList.toggle("hidden",!data.sudokuUnfinishedGame);
+  updateLanguage();
 }
 initGame();
 </script>
