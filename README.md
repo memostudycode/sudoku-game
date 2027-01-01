@@ -48,6 +48,22 @@ Game progress, fastest record, total plays and unfinished game state persist via
 - Fully responsive layout (desktop & mobile)
 - Zero runtime dependencies; static files are ready for GitHub Pages
 
+## Learning Mode (Phase 2)
+Phase 2 is complete. Learning Mode builds on the existing Sudoku game with a structured learning path, guided practice, and locally saved progress.
+
+- **Sudoku Fundamentals** has seven lessons across three chapters, from Sudoku rules and candidate notation through foundational solving techniques.
+- Lessons introduce the concept and reasoning, show examples, and connect to guided practice where available.
+- Exercises cover candidate analysis, Naked Singles, Hidden Singles, Naked Pairs, Pointing Pairs, and Box-Line Reduction.
+- Feedback checks whether a move follows from the current logical deduction, not only whether it can fit in a completed Sudoku solution.
+- The Learning Hub shows path progress, recently completed activities, and a recommended next lesson.
+- Completed lessons and exercise attempts are stored in this browser under `sudokuLearningProgress`. There are no accounts or sync; clearing browser storage removes this local progress.
+- A structured tutor-context interface is available for future work, but Learning Mode makes no AI or network request.
+
+The learning logic and local progress storage have focused tests. Run them with Node.js:
+```sh
+node --test learning.test.js
+```
+
 ## 🚀 Quick Start
 ### Local run
 1. Download or clone the repository, keeping `index.html` and `learning.js` together.
