@@ -140,6 +140,108 @@ test("daily challenge results persist locally and rank by score then time", () =
   assert.equal(invalidStorage.get(learning.TRAINING_PROGRESS_STORAGE_KEY), "{invalid");
 });
 
+test("meaningful learning events unlock achievements and keep hidden badges secret", () => {
+  const lessonEvent = learning.recordHistoryEvent(
+    learning.createEmptyHistory(),
+    "lesson.completed",
+    { courseId: "sudoku-fundamentals", lessonId: "sudoku-rules" },
+    new Date(2027, 0, 1, 10)
+  );
+  const firstLesson = learning.getAchievements(lessonEvent.history)
+    .find(achievement => achievement.id === "first-lesson");
+  const hidden = learning.getAchievements(lessonEvent.history)
+    .find(achievement => achievement.id === "flawless-challenge");
+  assert.ok(firstLesson.unlockedAt);
+  assert.equal(hidden.title, "Hidden achievement");
+  assert.doesNotMatch(hidden.description, /mistake|incorrect|challenge/i);
+  assert.equal(Object.hasOwn(hidden, "rule"), false);
+  const unlockedEvent = lessonEvent.history.events.find(event => event.type === "achievement.unlocked");
+  const duplicateUnlockHistory = {
+    ...lessonEvent.history,
+    nextEventId: lessonEvent.history.nextEventId + 1,
+    events: [...lessonEvent.history.events, {
+      ...unlockedEvent,
+      id: lessonEvent.history.nextEventId
+    }]
+  };
+  assert.equal(learning.validateHistory(duplicateUnlockHistory), false);
+
+  let deductionHistory = learning.createEmptyHistory();
+  deductionHistory = learning.recordHistoryEvent(deductionHistory, "exercise.attempted", {
+    exerciseId: "candidate-analysis",
+    techniqueId: "candidate-calculation",
+    correct: true
+  }).history;
+  assert.equal(learning.getAchievements(deductionHistory)
+    .find(achievement => achievement.id === "first-deduction").unlockedAt, null);
+  deductionHistory = learning.recordHistoryEvent(deductionHistory, "exercise.attempted", {
+    exerciseId: "naked-single-practice",
+    techniqueId: "naked-single",
+    correct: true
+  }).history;
+  assert.ok(learning.getAchievements(deductionHistory)
+    .find(achievement => achievement.id === "first-deduction").unlockedAt);
+  deductionHistory = learning.recordHistoryEvent(deductionHistory, "puzzle.solved", {
+    difficulty: "easy", mode: "practice", score: 90, durationSeconds: 120
+  }).history;
+  assert.ok(learning.getAchievements(deductionHistory)
+    .find(achievement => achievement.id === "first-puzzle").unlockedAt);
+
+  let history = learning.createEmptyHistory();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    history = learning.recordHistoryEvent(history, "exercise.attempted", {
+      exerciseId: "naked-single-practice",
+      techniqueId: "naked-single",
+      correct: true
+    }, new Date(2027, 0, attempt + 1, 10)).history;
+  }
+  assert.equal(history.events.some(event => event.type === "strategy.mastered"
+    && event.payload.techniqueId === "naked-single"), true);
+  assert.ok(learning.getAchievements(history)
+    .find(achievement => achievement.id === "technique-master").unlockedAt);
+});
+
+test("history records milestones, daily activity, and only validated local events", () => {
+  let history = learning.createEmptyHistory();
+  const lessons = learning.getCourse("sudoku-fundamentals").chapters
+    .flatMap(chapter => chapter.lessons);
+  for (const [index, lesson] of lessons.entries()) {
+    history = learning.recordHistoryEvent(history, "lesson.completed", {
+      courseId: "sudoku-fundamentals",
+      lessonId: lesson.id
+    }, new Date(2027, 0, 1, 10 + index)).history;
+  }
+  assert.equal(history.events.some(event => event.type === "learning.milestone"
+    && event.payload.milestoneId === "sudoku-fundamentals-complete"), true);
+  assert.ok(learning.getAchievements(history)
+    .find(achievement => achievement.id === "fundamentals-graduate").unlockedAt);
+  const calendar = learning.getHistoryCalendar(history, 12, new Date(2027, 0, 1, 12));
+  assert.equal(calendar.length, 84);
+  assert.ok(calendar.find(day => day.date === "2027-01-01").count > 0);
+  assert.equal(learning.getRecentHistory(history, 1)[0].type, "achievement.unlocked");
+  assert.equal(learning.validateHistory(history), true);
+  assert.throws(() => learning.recordHistoryEvent(history, "unknown.event", {}), /unsupported/);
+});
+
+test("sudo-history persists safely and refuses malformed data without replacing it", () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  const repository = learning.createHistoryRepository(storage);
+  const event = learning.recordHistoryEvent(repository.load(), "lesson.completed", {
+    courseId: "sudoku-fundamentals",
+    lessonId: "sudoku-rules"
+  });
+  repository.save(event.history);
+  assert.equal(repository.load().events.length, event.history.events.length);
+
+  values.set(learning.HISTORY_STORAGE_KEY, "{invalid");
+  assert.throws(() => repository.load(), /not valid JSON/);
+  assert.equal(values.get(learning.HISTORY_STORAGE_KEY), "{invalid");
+});
+
 test("tutor context is structured, puzzle-aware, and excludes solution data", () => {
   const progress = learning.createEmptyProgress();
   progress.lessons["naked-singles"] = { completedAt: new Date().toISOString() };

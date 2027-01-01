@@ -6,6 +6,8 @@
   const PROGRESS_STORAGE_KEY = "sudokuLearningProgress";
   const TRAINING_PROGRESS_SCHEMA_VERSION = 1;
   const TRAINING_PROGRESS_STORAGE_KEY = "sudokuTrainingProgress";
+  const HISTORY_SCHEMA_VERSION = 1;
+  const HISTORY_STORAGE_KEY = "sudoHistory";
   const SECTION_TYPES = new Set(["concept", "reasoning", "example", "guided"]);
   const EXERCISE_TYPES = new Set(["candidate-selection", "placement", "elimination"]);
   const TECHNIQUE_IDS = new Set([
@@ -401,6 +403,73 @@
       explanation: "A line that confines a digit to one box allows eliminations elsewhere in that box.",
       baseScore: 200
     }
+  ]);
+
+  const ACHIEVEMENTS = deepFreeze([
+    {
+      id: "first-lesson",
+      title: "First Steps",
+      description: "Complete your first learning lesson.",
+      category: "first-time",
+      rule: { type: "event-count", eventType: "lesson.completed", count: 1 }
+    },
+    {
+      id: "first-deduction",
+      title: "Reasoned Move",
+      description: "Make your first correct logical deduction.",
+      category: "first-time",
+      rule: { type: "correct-deduction-count", count: 1 }
+    },
+    {
+      id: "first-challenge",
+      title: "Challenge Accepted",
+      description: "Complete a daily challenge.",
+      category: "exploration",
+      rule: { type: "event-count", eventType: "challenge.completed", count: 1 }
+    },
+    {
+      id: "first-puzzle",
+      title: "Puzzle Solver",
+      description: "Solve a Sudoku puzzle.",
+      category: "performance",
+      rule: { type: "event-count", eventType: "puzzle.solved", count: 1 }
+    },
+    {
+      id: "technique-master",
+      title: "Technique Master",
+      description: "Correctly apply one technique three times.",
+      category: "mastery",
+      rule: { type: "event-count", eventType: "strategy.mastered", count: 1 }
+    },
+    {
+      id: "fundamentals-graduate",
+      title: "Fundamentals Graduate",
+      description: "Complete every lesson in Sudoku Fundamentals.",
+      category: "milestone",
+      rule: { type: "fundamentals-complete" }
+    },
+    {
+      id: "flawless-challenge",
+      title: "Flawless Focus",
+      description: "Complete a daily challenge without an incorrect answer.",
+      category: "hidden",
+      hidden: true,
+      rule: { type: "flawless-challenge" }
+    }
+  ]);
+
+  const HISTORY_SOURCE_EVENT_TYPES = new Set([
+    "lesson.completed",
+    "exercise.attempted",
+    "challenge.participated",
+    "challenge.completed",
+    "puzzle.solved"
+  ]);
+  const HISTORY_EVENT_TYPES = new Set([
+    ...HISTORY_SOURCE_EVENT_TYPES,
+    "strategy.mastered",
+    "learning.milestone",
+    "achievement.unlocked"
   ]);
 
   function parseGrid(rows) {
@@ -874,6 +943,276 @@
     });
   }
 
+  function createEmptyHistory() {
+    return {
+      schemaVersion: HISTORY_SCHEMA_VERSION,
+      nextEventId: 1,
+      events: [],
+      unlockedAchievements: {},
+      updatedAt: null
+    };
+  }
+
+  function isValidDailyHistoryReference(payload) {
+    if (!isNonEmptyString(payload.challengeId) || !isNonEmptyString(payload.problemId)) return false;
+    const match = /^daily-(\d{4}-\d{2}-\d{2})$/.exec(payload.challengeId);
+    if (!match) return false;
+    const date = match[1];
+    const parsedDate = new Date(`${date}T00:00:00.000Z`);
+    return Number.isFinite(parsedDate.getTime())
+      && parsedDate.toISOString().slice(0, 10) === date
+      && getDailyChallenge(date).problem.id === payload.problemId;
+  }
+
+  function validateHistoryEvent(type, payload) {
+    if (!HISTORY_EVENT_TYPES.has(type) || !payload || typeof payload !== "object"
+      || Array.isArray(payload)) return false;
+    if (type === "lesson.completed") {
+      return payload.courseId === COURSE.id && Boolean(getLesson(payload.lessonId));
+    }
+    if (type === "exercise.attempted") {
+      const problem = getTrainingProblem(payload.exerciseId);
+      return Boolean(problem)
+        && problem.expectedTechniques.includes(payload.techniqueId)
+        && typeof payload.correct === "boolean";
+    }
+    if (type === "challenge.participated") return isValidDailyHistoryReference(payload);
+    if (type === "challenge.completed") {
+      return isValidDailyHistoryReference(payload)
+        && Number.isInteger(payload.score) && payload.score >= 0
+        && Number.isInteger(payload.elapsedSeconds) && payload.elapsedSeconds >= 0
+        && Number.isInteger(payload.mistakes) && payload.mistakes >= 0;
+    }
+    if (type === "puzzle.solved") {
+      return ["easy", "medium", "hard", "expert", "master", "extreme"].includes(payload.difficulty)
+        && ["practice", "time"].includes(payload.mode)
+        && Number.isInteger(payload.score) && payload.score >= 0
+        && Number.isInteger(payload.durationSeconds) && payload.durationSeconds >= 0;
+    }
+    if (type === "strategy.mastered") {
+      return TECHNIQUE_IDS.has(payload.techniqueId)
+        && Number.isInteger(payload.correctAttempts) && payload.correctAttempts >= 3;
+    }
+    if (type === "learning.milestone") {
+      return payload.courseId === COURSE.id && payload.milestoneId === "sudoku-fundamentals-complete";
+    }
+    if (type === "achievement.unlocked") {
+      return ACHIEVEMENTS.some(achievement => achievement.id === payload.achievementId);
+    }
+    return false;
+  }
+
+  function validateHistory(history) {
+    if (!history || typeof history !== "object"
+      || history.schemaVersion !== HISTORY_SCHEMA_VERSION
+      || !Number.isInteger(history.nextEventId) || history.nextEventId < 1
+      || !Array.isArray(history.events)
+      || !history.unlockedAchievements || typeof history.unlockedAchievements !== "object"
+      || Array.isArray(history.unlockedAchievements)
+      || !(history.updatedAt === null || Number.isFinite(Date.parse(history.updatedAt)))
+      || history.nextEventId !== history.events.length + 1) {
+      return false;
+    }
+    for (let index = 0; index < history.events.length; index++) {
+      const event = history.events[index];
+      if (!event || typeof event !== "object"
+        || event.id !== index + 1
+        || !HISTORY_EVENT_TYPES.has(event.type)
+        || !Number.isFinite(Date.parse(event.occurredAt))
+        || !validateHistoryEvent(event.type, event.payload)) {
+        return false;
+      }
+    }
+    const achievementEvents = history.events.filter(event => event.type === "achievement.unlocked");
+    const unlockEvents = new Map(achievementEvents
+      .map(event => [event.payload.achievementId, event]));
+    if (unlockEvents.size !== achievementEvents.length) return false;
+    for (const [achievementId, unlocked] of Object.entries(history.unlockedAchievements)) {
+      const event = unlockEvents.get(achievementId);
+      if (!ACHIEVEMENTS.some(achievement => achievement.id === achievementId)
+        || !unlocked || typeof unlocked !== "object"
+        || !Number.isInteger(unlocked.eventId)
+        || !Number.isFinite(Date.parse(unlocked.unlockedAt))
+        || !event || event.id !== unlocked.eventId || event.occurredAt !== unlocked.unlockedAt) {
+        return false;
+      }
+    }
+    return history.unlockedAchievements
+      && unlockEvents.size === Object.keys(history.unlockedAchievements).length;
+  }
+
+  function isAchievementRuleSatisfied(rule, events) {
+    if (rule.type === "event-count") {
+      return events.filter(event => event.type === rule.eventType).length >= rule.count;
+    }
+    if (rule.type === "correct-deduction-count") {
+      return events.filter(event => event.type === "exercise.attempted" && event.payload.correct
+        && event.payload.techniqueId !== "candidate-calculation").length >= rule.count;
+    }
+    if (rule.type === "fundamentals-complete") {
+      const completed = new Set(events
+        .filter(event => event.type === "lesson.completed" && event.payload.courseId === COURSE.id)
+        .map(event => event.payload.lessonId));
+      return COURSE.chapters.flatMap(chapter => chapter.lessons)
+        .every(lesson => completed.has(lesson.id));
+    }
+    if (rule.type === "flawless-challenge") {
+      return events.some(event => event.type === "challenge.completed" && event.payload.mistakes === 0);
+    }
+    return false;
+  }
+
+  function recordHistoryEvent(history, type, payload, occurredAt = new Date()) {
+    if (!validateHistory(history)) throw new TypeError("Learning history does not match the current schema.");
+    if (!HISTORY_SOURCE_EVENT_TYPES.has(type) || !validateHistoryEvent(type, payload)) {
+      throw new TypeError("Learning history event has an unsupported type or payload.");
+    }
+    if (!(occurredAt instanceof Date) || !Number.isFinite(occurredAt.getTime())) {
+      throw new TypeError("Learning history event timestamp must be a valid Date.");
+    }
+
+    const timestamp = occurredAt.toISOString();
+    const updated = {
+      ...history,
+      events: [...history.events],
+      unlockedAchievements: { ...history.unlockedAchievements }
+    };
+    const appended = [];
+    const append = (eventType, eventPayload) => {
+      const event = {
+        id: updated.nextEventId++,
+        type: eventType,
+        occurredAt: timestamp,
+        payload: { ...eventPayload }
+      };
+      updated.events.push(event);
+      appended.push(event);
+      return event;
+    };
+    append(type, payload);
+
+    if (type === "exercise.attempted" && payload.correct) {
+      const techniqueAttempts = updated.events.filter(event => event.type === "exercise.attempted"
+        && event.payload.correct && event.payload.techniqueId === payload.techniqueId).length;
+      const alreadyMastered = updated.events.some(event => event.type === "strategy.mastered"
+        && event.payload.techniqueId === payload.techniqueId);
+      if (techniqueAttempts >= 3 && !alreadyMastered) {
+        append("strategy.mastered", {
+          techniqueId: payload.techniqueId,
+          correctAttempts: techniqueAttempts
+        });
+      }
+    }
+
+    if (type === "lesson.completed" && payload.courseId === COURSE.id) {
+      const completed = new Set(updated.events
+        .filter(event => event.type === "lesson.completed" && event.payload.courseId === COURSE.id)
+        .map(event => event.payload.lessonId));
+      const courseComplete = COURSE.chapters.flatMap(chapter => chapter.lessons)
+        .every(lesson => completed.has(lesson.id));
+      const milestoneRecorded = updated.events.some(event => event.type === "learning.milestone"
+        && event.payload.milestoneId === "sudoku-fundamentals-complete");
+      if (courseComplete && !milestoneRecorded) {
+        append("learning.milestone", {
+          courseId: COURSE.id,
+          milestoneId: "sudoku-fundamentals-complete"
+        });
+      }
+    }
+
+    for (const achievement of ACHIEVEMENTS) {
+      if (updated.unlockedAchievements[achievement.id]
+        || !isAchievementRuleSatisfied(achievement.rule, updated.events)) continue;
+      const event = append("achievement.unlocked", { achievementId: achievement.id });
+      updated.unlockedAchievements[achievement.id] = {
+        unlockedAt: event.occurredAt,
+        eventId: event.id
+      };
+    }
+    updated.updatedAt = timestamp;
+    if (!validateHistory(updated)) throw new Error("Recorded learning history is invalid.");
+    return { history: updated, events: appended };
+  }
+
+  function getAchievements(history) {
+    if (!validateHistory(history)) throw new TypeError("Learning history does not match the current schema.");
+    return ACHIEVEMENTS.map(achievement => {
+      const unlocked = history.unlockedAchievements[achievement.id] || null;
+      const hiddenAndLocked = achievement.hidden && !unlocked;
+      return {
+        id: achievement.id,
+        title: hiddenAndLocked ? "Hidden achievement" : achievement.title,
+        description: hiddenAndLocked ? "Keep learning to discover this badge." : achievement.description,
+        category: achievement.category,
+        hidden: Boolean(achievement.hidden),
+        unlockedAt: unlocked ? unlocked.unlockedAt : null
+      };
+    });
+  }
+
+  function getHistoryCalendar(history, weeks = 12, today = new Date()) {
+    if (!validateHistory(history)) throw new TypeError("Learning history does not match the current schema.");
+    if (!Number.isInteger(weeks) || weeks < 1 || weeks > 52) {
+      throw new RangeError("History calendar weeks must be between 1 and 52.");
+    }
+    const todayKey = normalizeTrainingDate(today);
+    const currentDay = new Date(`${todayKey}T00:00:00`);
+    currentDay.setDate(currentDay.getDate() - currentDay.getDay() - (weeks - 1) * 7);
+    const counts = new Map();
+    for (const event of history.events) {
+      const date = normalizeTrainingDate(new Date(event.occurredAt));
+      counts.set(date, (counts.get(date) || 0) + 1);
+    }
+    return Array.from({ length: weeks * 7 }, (_, index) => {
+      const date = new Date(currentDay);
+      date.setDate(currentDay.getDate() + index);
+      const key = normalizeTrainingDate(date);
+      return { date: key, count: counts.get(key) || 0 };
+    });
+  }
+
+  function getRecentHistory(history, limit = 10) {
+    if (!validateHistory(history)) throw new TypeError("Learning history does not match the current schema.");
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new RangeError("Recent history limit must be between 1 and 100.");
+    }
+    return history.events.slice(-limit).reverse().map(event => ({
+      ...event,
+      payload: { ...event.payload }
+    }));
+  }
+
+  function createHistoryRepository(storage) {
+    const target = storage === undefined ? globalThis.localStorage : storage;
+    if (!target || typeof target.getItem !== "function" || typeof target.setItem !== "function") {
+      throw new TypeError("Learning history storage must provide getItem and setItem.");
+    }
+    return Object.freeze({
+      load() {
+        const serialized = target.getItem(HISTORY_STORAGE_KEY);
+        if (serialized === null) return createEmptyHistory();
+        let history;
+        try {
+          history = JSON.parse(serialized);
+        } catch (error) {
+          throw new Error("Saved learning history is not valid JSON.", { cause: error });
+        }
+        if (!validateHistory(history)) {
+          throw new Error("Saved learning history does not match the current schema.");
+        }
+        return history;
+      },
+      save(history) {
+        if (!validateHistory(history)) {
+          throw new TypeError("Learning history does not match the current schema.");
+        }
+        const updated = { ...history, updatedAt: new Date().toISOString() };
+        target.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      }
+    });
+  }
+
   function createTutorContext({ courseId = COURSE.id, lessonId, exerciseId = null, grid = null,
     progress = createEmptyProgress() } = {}) {
     const course = getCourse(courseId);
@@ -995,6 +1334,8 @@
     PROGRESS_STORAGE_KEY,
     TRAINING_PROGRESS_SCHEMA_VERSION,
     TRAINING_PROGRESS_STORAGE_KEY,
+    HISTORY_SCHEMA_VERSION,
+    HISTORY_STORAGE_KEY,
     getCourse,
     getLesson,
     getExercise,
@@ -1007,6 +1348,13 @@
     recordTrainingAttempt,
     getTrainingRanking,
     createTrainingProgressRepository,
+    createEmptyHistory,
+    validateHistory,
+    recordHistoryEvent,
+    getAchievements,
+    getHistoryCalendar,
+    getRecentHistory,
+    createHistoryRepository,
     createTutorContext,
     candidateDigits,
     findDeductions,

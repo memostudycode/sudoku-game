@@ -69,6 +69,15 @@ The first Phase 3 milestone adds a reusable local Sudoku training library and a 
 
 Weekly and special challenges, broader training sets, and community competition remain future Phase 3 work. Global leaderboards and multiplayer would require backend infrastructure.
 
+## Personal Development (Phase 4 complete)
+Achievements and `sudo-history` are event-driven and private to this browser.
+
+- Achievements unlock from meaningful events such as completing a lesson, making a correct deduction, finishing a challenge, solving a puzzle, or completing a learning milestone.
+- Three correct applications of a technique record a mastery event. Hidden achievements show only a generic placeholder until unlocked.
+- `sudo-history` records lessons, practice attempts, challenges, solved puzzles, mastery, milestones, and achievement unlocks. Its contribution calendar counts these activities, not page visits.
+- History and unlocks are stored locally under `sudoHistory`; there are no accounts, public profiles, or synchronization. Clearing browser storage removes this local record.
+- Portable export/import remains a possible future enhancement; history is currently local to this browser.
+
 The learning and training logic and local progress storage have focused tests. Run them with Node.js:
 ```sh
 node --test learning.test.js
