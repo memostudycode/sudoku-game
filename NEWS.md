@@ -1,6 +1,12 @@
 # Sudoku Game | Update Record
 
-## Latest: Phase 4 Personal Development Complete
+## Latest: Phase 5 Rule-Based Tutor (In Progress)
+- Added an optional local tutor with technique explanations, progressive hints, answer diagnosis, progress review, and recommendations for another exercise.
+- Tutor hints are grounded in the verified Sudoku deduction engine and reveal progressively from a technique pattern to a specific move.
+- Tutor context includes the current puzzle, candidates, selection, technique, lesson, and prior attempts, while excluding solution data.
+- No AI provider, API key, account, or network request is required. Optional external AI integration remains future work.
+
+## Phase 4: Personal Development Complete
 - Added an event-driven achievement engine for lessons, correct deductions, challenges, solved puzzles, technique mastery, and learning milestones.
 - Added first-time, exploration, performance, mastery, and milestone badges, plus a hidden challenge achievement that stays undisclosed until earned.
 - Added private local `sudo-history` with meaningful learning events, recent activity, and a 12-week contribution calendar.
@@ -30,5 +36,5 @@ The existing Sudoku game remains the foundation. Learning Mode is a new part of 
 ## Roadmap
 - **Phase 3 - Training and local competition:** Continue with weekly and special challenges, more Sudoku problems, and later community contests. Global leaderboards and multiplayer require backend infrastructure.
 - **Phase 4 - Personal development (complete):** Event-driven achievements and private local `sudo-history` are available. Portable export/import remains a possible future enhancement.
-- **Phase 5 - AI tutoring:** Explore optional, context-aware tutoring while keeping core lessons and practice usable without a paid AI service.
+- **Phase 5 - AI tutoring (in progress):** The rule-based tutor is the working foundation. Explore optional structured AI integration later while keeping core learning functional without a paid provider.
 - **Phase 6 - Expansion:** Add other puzzle engines only after the shared learning infrastructure can support them.

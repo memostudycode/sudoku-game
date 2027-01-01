@@ -1258,6 +1258,194 @@
     });
   }
 
+  function createTrainingTutorContext({
+    problemId,
+    grid = null,
+    progress = createEmptyProgress(),
+    history = createEmptyHistory(),
+    selectedCell = null,
+    selectedDigit = null,
+    lastAnswer = null
+  } = {}) {
+    const problem = getTrainingProblem(problemId);
+    if (!problem) throw new RangeError("Tutor context requires a known training problem.");
+    if (!validateProgress(progress)) throw new TypeError("Tutor context progress does not match the current schema.");
+    if (!validateHistory(history)) throw new TypeError("Tutor context history does not match the current schema.");
+    const puzzleGrid = grid === null ? problem.exercise.grid : grid;
+    assertValidGrid(puzzleGrid);
+    if (selectedCell !== null && (!selectedCell || !Number.isInteger(selectedCell.row)
+      || selectedCell.row < 0 || selectedCell.row > 8 || !Number.isInteger(selectedCell.col)
+      || selectedCell.col < 0 || selectedCell.col > 8)) {
+      throw new TypeError("Tutor selection must be a cell within the Sudoku grid.");
+    }
+    if (selectedDigit !== null && (!Number.isInteger(selectedDigit)
+      || selectedDigit < 1 || selectedDigit > 9)) {
+      throw new TypeError("Tutor selection digit must be between 1 and 9.");
+    }
+    if (lastAnswer !== null && (!lastAnswer || typeof lastAnswer !== "object"
+      || typeof lastAnswer.correct !== "boolean"
+      || !Number.isInteger(lastAnswer.row) || lastAnswer.row < 0 || lastAnswer.row > 8
+      || !Number.isInteger(lastAnswer.col) || lastAnswer.col < 0 || lastAnswer.col > 8
+      || !Number.isInteger(lastAnswer.digit) || lastAnswer.digit < 1 || lastAnswer.digit > 9)) {
+      throw new TypeError("Tutor answer must include a result and valid cell and digit.");
+    }
+    const exerciseAttempts = history.events.filter(event => event.type === "exercise.attempted"
+      && event.payload.exerciseId === problem.id);
+    const savedAttempts = progress.exercises[problem.id] || { attempts: 0, correct: 0 };
+    const trainingHistory = {
+      attempts: exerciseAttempts.length,
+      correct: exerciseAttempts.filter(event => event.payload.correct).length
+    };
+    const attempts = Math.max(savedAttempts.attempts, trainingHistory.attempts);
+    const correct = Math.max(savedAttempts.correct, trainingHistory.correct);
+    return deepFreeze({
+      schemaVersion: 1,
+      path: { id: COURSE.id, title: COURSE.title },
+      lesson: {
+        id: problem.id,
+        title: problem.title,
+        objectives: [...problem.objectives],
+        completed: false
+      },
+      completedLessonIds: Object.keys(progress.lessons),
+      exercise: {
+        id: problem.id,
+        type: problem.exercise.type,
+        techniqueId: problem.exercise.techniqueId,
+        attempts,
+        correct,
+        incorrect: attempts - correct
+      },
+      puzzle: {
+        grid: puzzleGrid.map(row => [...row]),
+        candidates: puzzleGrid.map((row, rowIndex) => row.map((_, colIndex) =>
+          candidateDigits(puzzleGrid, rowIndex, colIndex)))
+      },
+      selection: selectedCell ? {
+        cell: { row: selectedCell.row, col: selectedCell.col },
+        digit: selectedDigit
+      } : null,
+      lastAnswer: lastAnswer ? { ...lastAnswer } : null
+    });
+  }
+
+  function getTutorGuidance(context, { action, hintLevel = 1 } = {}) {
+    if (!context || context.schemaVersion !== 1 || !context.exercise
+      || !context.puzzle || !Array.isArray(context.puzzle.grid)) {
+      throw new TypeError("Tutor guidance requires a complete puzzle context.");
+    }
+    const problem = getTrainingProblem(context.exercise.id);
+    if (!problem || problem.exercise.techniqueId !== context.exercise.techniqueId) {
+      throw new RangeError("Tutor guidance context does not match a known training problem.");
+    }
+    assertValidGrid(context.puzzle.grid);
+    if (!["explain", "hint", "diagnose", "review", "practice"].includes(action)) {
+      throw new RangeError(`Unsupported tutor action: ${action}`);
+    }
+
+    if (action === "explain") {
+      const lesson = COURSE.chapters.flatMap(chapter => chapter.lessons)
+        .find(item => item.exercise?.techniqueId === problem.exercise.techniqueId);
+      const section = lesson?.sections.find(item => item.type === "reasoning")
+        || lesson?.sections.find(item => item.type === "concept");
+      return {
+        action,
+        techniqueId: problem.exercise.techniqueId,
+        lessonTitle: lesson?.title || problem.title,
+        explanation: section?.body || problem.explanation,
+        verified: true
+      };
+    }
+
+    if (action === "review") {
+      return {
+        action,
+        attempts: context.exercise.attempts,
+        correct: context.exercise.correct,
+        incorrect: context.exercise.incorrect ?? (context.exercise.attempts - context.exercise.correct),
+        techniqueId: problem.exercise.techniqueId,
+        lessonTitle: context.lesson.title
+      };
+    }
+
+    if (action === "practice") {
+      const alternatives = TRAINING_PROBLEMS.filter(item => item.id !== problem.id);
+      const sameTechnique = alternatives.find(item =>
+        item.expectedTechniques.includes(problem.exercise.techniqueId));
+      const recommendation = sameTechnique || alternatives[0] || problem;
+      return {
+        action,
+        problemId: recommendation.id,
+        title: recommendation.title,
+        techniqueId: recommendation.expectedTechniques[0],
+        sameTechnique: recommendation.expectedTechniques.includes(problem.exercise.techniqueId)
+      };
+    }
+
+    if (action === "diagnose") {
+      if (!context.lastAnswer) return { action, available: false };
+      const checked = evaluateGuess(context.puzzle.grid, problem.exercise.techniqueId, {
+        row: context.lastAnswer.row,
+        col: context.lastAnswer.col,
+        digit: context.lastAnswer.digit
+      });
+      return {
+        action,
+        available: true,
+        correct: checked.correct,
+        reason: checked.reason,
+        techniqueId: problem.exercise.techniqueId,
+        cell: { row: context.lastAnswer.row, col: context.lastAnswer.col },
+        digit: context.lastAnswer.digit
+      };
+    }
+
+    if (!Number.isInteger(hintLevel) || hintLevel < 1 || hintLevel > 3) {
+      throw new RangeError("Tutor hint level must be between 1 and 3.");
+    }
+    const techniqueId = problem.exercise.techniqueId;
+    const selected = context.selection?.cell;
+    if (techniqueId === "candidate-calculation") {
+      const cell = selected || problem.exercise.focus;
+      const candidates = candidateDigits(context.puzzle.grid, cell.row, cell.col);
+      return {
+        action,
+        hintLevel,
+        techniqueId,
+        cell,
+        candidates: hintLevel >= 2 ? candidates : undefined,
+        reveal: hintLevel >= 3 ? { candidates } : undefined,
+        verified: true
+      };
+    }
+
+    const deductions = findDeductions(context.puzzle.grid, techniqueId);
+    if (deductions.length === 0) {
+      return { action, hintLevel, techniqueId, available: false, verified: true };
+    }
+    const selectedDigit = context.selection?.digit;
+    const deduction = deductions.find(item => selected
+      && item.row === selected.row && item.col === selected.col
+      && (selectedDigit === null || selectedDigit === undefined || item.digit === selectedDigit))
+      || deductions.find(item => item.row === problem.exercise.focus.row
+        && item.col === problem.exercise.focus.col)
+      || deductions[0];
+    return {
+      action,
+      hintLevel,
+      techniqueId,
+      cell: hintLevel >= 2 ? { row: deduction.row, col: deduction.col } : undefined,
+      reveal: hintLevel >= 3 ? {
+        kind: deduction.kind,
+        row: deduction.row,
+        col: deduction.col,
+        digit: deduction.digit,
+        reason: deduction.reason
+      } : undefined,
+      verified: true
+    };
+  }
+
   function createEmptyProgress() {
     return {
       schemaVersion: PROGRESS_SCHEMA_VERSION,
@@ -1355,6 +1543,8 @@
     getHistoryCalendar,
     getRecentHistory,
     createHistoryRepository,
+    createTrainingTutorContext,
+    getTutorGuidance,
     createTutorContext,
     candidateDigits,
     findDeductions,

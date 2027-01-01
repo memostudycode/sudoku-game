@@ -242,6 +242,57 @@ test("sudo-history persists safely and refuses malformed data without replacing 
   assert.equal(values.get(learning.HISTORY_STORAGE_KEY), "{invalid");
 });
 
+test("rule-based tutor offers verified explanations, progressive hints, diagnosis, and review", () => {
+  const progress = learning.createEmptyProgress();
+  progress.exercises["naked-pair-practice"] = {
+    attempts: 2, correct: 1, lastAttemptAt: new Date("2027-01-01T10:00:00.000Z").toISOString()
+  };
+  const history = learning.recordHistoryEvent(learning.createEmptyHistory(), "exercise.attempted", {
+    exerciseId: "naked-pair-practice",
+    techniqueId: "naked-pair",
+    correct: false
+  }).history;
+  const pair = learning.getTrainingProblem("naked-pair-practice");
+  const context = learning.createTrainingTutorContext({
+    problemId: pair.id,
+    progress,
+    history,
+    selectedCell: { row: 0, col: 3 },
+    lastAnswer: { row: 0, col: 3, digit: 4, correct: false }
+  });
+
+  assert.equal(context.exercise.attempts, 2);
+  assert.equal(context.exercise.incorrect, 1);
+  assert.equal(Object.hasOwn(context.puzzle, "solution"), false);
+  assert.equal(Object.hasOwn(context, "solution"), false);
+  const explanation = learning.getTutorGuidance(context, { action: "explain" });
+  assert.equal(explanation.verified, true);
+  assert.match(explanation.explanation, /pair/i);
+  const firstHint = learning.getTutorGuidance(context, { action: "hint", hintLevel: 1 });
+  const secondHint = learning.getTutorGuidance(context, { action: "hint", hintLevel: 2 });
+  const finalHint = learning.getTutorGuidance(context, { action: "hint", hintLevel: 3 });
+  assert.equal(firstHint.cell, undefined);
+  assert.ok(secondHint.cell);
+  assert.equal(finalHint.reveal.kind, "elimination");
+  assert.equal(finalHint.reveal.digit, 1);
+  assert.equal(learning.getTutorGuidance(context, { action: "diagnose" }).reason
+    .includes("does not prove"), true);
+  const practice = learning.getTutorGuidance(context, { action: "practice" });
+  assert.notEqual(practice.problemId, pair.id);
+  const noAnswerContext = learning.createTrainingTutorContext({ problemId: pair.id });
+  assert.equal(learning.getTutorGuidance(noAnswerContext, { action: "diagnose" }).available, false);
+  assert.deepEqual(
+    (({ attempts, correct, incorrect }) => ({ attempts, correct, incorrect }))(
+      learning.getTutorGuidance(context, { action: "review" })
+    ),
+    { attempts: 2, correct: 1, incorrect: 1 }
+  );
+  assert.throws(() => learning.getTutorGuidance(context, { action: "hint", hintLevel: 4 }), /between 1 and 3/);
+  assert.throws(() => learning.createTrainingTutorContext({
+    problemId: pair.id, selectedCell: { row: 9, col: 0 }
+  }), /within the Sudoku grid/);
+});
+
 test("tutor context is structured, puzzle-aware, and excludes solution data", () => {
   const progress = learning.createEmptyProgress();
   progress.lessons["naked-singles"] = { completedAt: new Date().toISOString() };
