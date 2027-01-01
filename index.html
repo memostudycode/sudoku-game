@@ -448,6 +448,12 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .learning-exercise{display:grid;gap:14px}
 .learning-exercise h3{font-size:19px}
 .learning-exercise-instructions{color:var(--muted);line-height:1.5}
+.learning-tutor{display:grid;gap:9px;padding:13px;border:1px solid var(--border);border-radius:11px;background:var(--surface-soft)}
+.learning-tutor h4{font-size:14px}
+.learning-tutor-actions{display:flex;flex-wrap:wrap;gap:7px}
+.learning-tutor-actions button{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer}
+.learning-tutor-actions button:disabled{cursor:not-allowed;opacity:.55}
+.learning-tutor-response{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .learning-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,380px);aspect-ratio:1;border:2px solid var(--box-line);border-radius:8px;overflow:hidden;background:var(--surface)}
 .learning-cell{display:grid;place-items:center;min-width:0;padding:0;border:0;border-right:1px solid var(--cell-border);border-bottom:1px solid var(--cell-border);background:var(--surface);color:var(--text);font-size:clamp(12px,3vw,20px);cursor:pointer}
 .learning-cell:nth-child(3n){border-right:2px solid var(--box-line)}
@@ -1012,7 +1018,26 @@ const learningTranslations = {
     historyEventExerciseAttempt:"Practice attempt: {title}",historyEventChallengeStart:"Started daily challenge: {title}",
     historyEventChallengeComplete:"Completed daily challenge: {title} ({score} pts)",
     historyEventPuzzle:"Solved {difficulty} Sudoku ({score} pts)",historyEventStrategy:"Technique mastered: {technique}",
-    historyEventMilestone:"Milestone reached: Sudoku Fundamentals",historyEventAchievement:"Achievement unlocked: {title}"
+    historyEventMilestone:"Milestone reached: Sudoku Fundamentals",historyEventAchievement:"Achievement unlocked: {title}",
+    tutorTitle:"Rule-based tutor · every hint is checked against the puzzle",
+    tutorExplainButton:"Explain this technique",tutorHintButton:"Give me a hint",
+    tutorDiagnoseButton:"Diagnose my last answer",tutorReviewButton:"Review my progress",
+    tutorPracticeButton:"Practice another",tutorNoDiagnosis:"Submit an answer first to get a diagnosis.",
+    tutorHintUnavailable:"The current grid has no verified deduction for this technique. Review the pattern or try another exercise.",
+    tutorCandidateHint1:"Check the selected cell's row, column, and box; remove digits already present.",
+    tutorCandidateHint2:"Candidates still allowed here: {candidates}.",
+    tutorCandidateHint3:"The puzzle engine confirms these candidates: {candidates}. None is claimed as a forced placement.",
+    tutorPatternHint1:"Look for the {technique} pattern described in this lesson; use the unit constraints, not a guess.",
+    tutorPatternHint2:"Inspect cell R{row}C{col}; check whether the pattern supports a move there.",
+    tutorPatternHint3:"Verified move: {kind} candidate {digit} in R{row}C{col}. {reason}",
+    tutorDiagnosisCorrect:"Your last answer is supported. {reason}",
+    tutorDiagnosisIncorrect:"Your last answer is not supported. {reason}",
+    tutorReviewSummary:"For {title}, you have {correct} correct out of {attempts} attempts and {incorrect} incorrect attempts.",
+    tutorPracticeRecommendation:"Opening {title} for another verified exercise.",
+    tutorTechniqueCandidate:"candidate analysis",tutorTechniqueNakedSingle:"Naked Single",
+    tutorTechniqueHiddenSingle:"Hidden Single",tutorTechniqueNakedPair:"Naked Pair",
+    tutorTechniquePointingPair:"Pointing Pair",tutorTechniqueBoxLine:"Box-Line Reduction",
+    tutorPlace:"place",tutorEliminate:"eliminate"
   },
   "zh-CN": {
     gameSection:"游戏",learningSection:"学习",learningTitle:"学习模式",
@@ -1052,7 +1077,26 @@ const learningTranslations = {
     historyEventExerciseAttempt:"练习记录：{title}",historyEventChallengeStart:"开始每日挑战：{title}",
     historyEventChallengeComplete:"完成每日挑战：{title}（{score} 分）",
     historyEventPuzzle:"完成 {difficulty} 数独（{score} 分）",historyEventStrategy:"掌握技巧：{technique}",
-    historyEventMilestone:"达成里程碑：数独基础",historyEventAchievement:"解锁成就：{title}"
+    historyEventMilestone:"达成里程碑：数独基础",historyEventAchievement:"解锁成就：{title}",
+    tutorTitle:"规则导师 · 每条提示均由谜题逻辑验证",
+    tutorExplainButton:"解释此技巧",tutorHintButton:"给我提示",
+    tutorDiagnoseButton:"分析我上次的答案",tutorReviewButton:"回顾我的进度",
+    tutorPracticeButton:"再练一道",tutorNoDiagnosis:"请先提交答案，再获取分析。",
+    tutorHintUnavailable:"当前棋盘上没有此技巧可验证的推理。请回顾技巧或尝试其他练习。",
+    tutorCandidateHint1:"检查所选格子的行、列和宫，排除已经出现的数字。",
+    tutorCandidateHint2:"此格仍可使用的候选数：{candidates}。",
+    tutorCandidateHint3:"谜题引擎确认这些候选数：{candidates}。它们不代表必然答案。",
+    tutorPatternHint1:"寻找课程介绍的{technique}模式；依据单元约束推理，不要猜测。",
+    tutorPatternHint2:"检查 R{row}C{col}，判断该模式是否支持此处的推理。",
+    tutorPatternHint3:"已验证的推理：在 R{row}C{col}{kind}候选数 {digit}。{reason}",
+    tutorDiagnosisCorrect:"你上次的答案有依据。{reason}",
+    tutorDiagnosisIncorrect:"你上次的答案缺少依据。{reason}",
+    tutorReviewSummary:"关于{title}，你共答对 {correct} / {attempts} 次，错误 {incorrect} 次。",
+    tutorPracticeRecommendation:"正在打开{title}，开始另一道验证练习。",
+    tutorTechniqueCandidate:"候选数分析",tutorTechniqueNakedSingle:"裸单数",
+    tutorTechniqueHiddenSingle:"隐性单数",tutorTechniqueNakedPair:"裸数对",
+    tutorTechniquePointingPair:"指向数对",tutorTechniqueBoxLine:"宫线删减",
+    tutorPlace:"填写",tutorEliminate:"排除"
   },
   ja: {
     gameSection:"ゲーム",learningSection:"学習",learningTitle:"学習モード",
@@ -1092,7 +1136,26 @@ const learningTranslations = {
     historyEventExerciseAttempt:"練習に挑戦：{title}",historyEventChallengeStart:"デイリーチャレンジ開始：{title}",
     historyEventChallengeComplete:"デイリーチャレンジ完了：{title}（{score} 点）",
     historyEventPuzzle:"{difficulty} 数独をクリア（{score} 点）",historyEventStrategy:"手筋を習得：{technique}",
-    historyEventMilestone:"マイルストーン達成：数独の基礎",historyEventAchievement:"実績解除：{title}"
+    historyEventMilestone:"マイルストーン達成：数独の基礎",historyEventAchievement:"実績解除：{title}",
+    tutorTitle:"ルールベースのチューター · ヒントはすべて盤面で検証",
+    tutorExplainButton:"この手筋を説明",tutorHintButton:"ヒントをください",
+    tutorDiagnoseButton:"前回の回答を診断",tutorReviewButton:"学習状況を確認",
+    tutorPracticeButton:"別の問題を練習",tutorNoDiagnosis:"診断するには先に回答してください。",
+    tutorHintUnavailable:"現在の盤面には、この手筋で検証できる推理がありません。手筋を復習するか別の問題を試してください。",
+    tutorCandidateHint1:"選択したマスの行・列・ブロックを確認し、すでにある数字を除外しましょう。",
+    tutorCandidateHint2:"このマスに残る候補：{candidates}。",
+    tutorCandidateHint3:"パズルエンジンが確認した候補：{candidates}。確定値とは限りません。",
+    tutorPatternHint1:"レッスンで学んだ{technique}のパターンを探し、推測ではなく制約から考えましょう。",
+    tutorPatternHint2:"R{row}C{col}を調べ、パターンがここでの手を支持するか確認しましょう。",
+    tutorPatternHint3:"検証済みの手：R{row}C{col}の候補 {digit} を{kind}。{reason}",
+    tutorDiagnosisCorrect:"前回の答えは根拠があります。{reason}",
+    tutorDiagnosisIncorrect:"前回の答えは根拠で裏付けられていません。{reason}",
+    tutorReviewSummary:"{title}の回答は {attempts} 回中 {correct} 回正解、{incorrect} 回不正解です。",
+    tutorPracticeRecommendation:"検証済みの別問題「{title}」を開きます。",
+    tutorTechniqueCandidate:"候補分析",tutorTechniqueNakedSingle:"ネイキッドシングル",
+    tutorTechniqueHiddenSingle:"ヒドゥンシングル",tutorTechniqueNakedPair:"ネイキッドペア",
+    tutorTechniquePointingPair:"ポインティングペア",tutorTechniqueBoxLine:"ボックスライン削減",
+    tutorPlace:"配置",tutorEliminate:"除外"
   },
   ko: {
     gameSection:"게임",learningSection:"학습",learningTitle:"학습 모드",
@@ -1132,7 +1195,26 @@ const learningTranslations = {
     historyEventExerciseAttempt:"연습 시도: {title}",historyEventChallengeStart:"일일 챌린지 시작: {title}",
     historyEventChallengeComplete:"일일 챌린지 완료: {title} ({score}점)",
     historyEventPuzzle:"{difficulty} 스도쿠 해결 ({score}점)",historyEventStrategy:"기술 숙달: {technique}",
-    historyEventMilestone:"마일스톤 달성: 스도쿠 기초",historyEventAchievement:"업적 달성: {title}"
+    historyEventMilestone:"마일스톤 달성: 스도쿠 기초",historyEventAchievement:"업적 달성: {title}",
+    tutorTitle:"규칙 기반 튜터 · 모든 힌트는 퍼즐로 검증됩니다",
+    tutorExplainButton:"이 기술 설명",tutorHintButton:"힌트 받기",
+    tutorDiagnoseButton:"마지막 답변 진단",tutorReviewButton:"진행 상황 검토",
+    tutorPracticeButton:"다른 문제 연습",tutorNoDiagnosis:"진단하려면 먼저 답을 제출하세요.",
+    tutorHintUnavailable:"현재 보드에는 이 기술로 검증할 수 있는 추론이 없습니다. 패턴을 복습하거나 다른 문제를 풀어 보세요.",
+    tutorCandidateHint1:"선택한 칸의 행, 열, 박스를 확인하고 이미 있는 숫자를 제외하세요.",
+    tutorCandidateHint2:"이 칸에 남아 있는 후보: {candidates}.",
+    tutorCandidateHint3:"퍼즐 엔진이 확인한 후보: {candidates}. 확정 답을 뜻하지는 않습니다.",
+    tutorPatternHint1:"강의에서 배운 {technique} 패턴을 찾고 추측 대신 제약 조건으로 추론하세요.",
+    tutorPatternHint2:"R{row}C{col}을 살펴보고 패턴이 이곳의 수를 뒷받침하는지 확인하세요.",
+    tutorPatternHint3:"검증된 추론: R{row}C{col}의 후보 {digit}을(를) {kind}. {reason}",
+    tutorDiagnosisCorrect:"마지막 답변은 근거가 있습니다. {reason}",
+    tutorDiagnosisIncorrect:"마지막 답변은 근거로 뒷받침되지 않습니다. {reason}",
+    tutorReviewSummary:"{title}: {attempts}회 중 {correct}회 정답, {incorrect}회 오답입니다.",
+    tutorPracticeRecommendation:"검증된 다른 문제 {title}을(를) 엽니다.",
+    tutorTechniqueCandidate:"후보 분석",tutorTechniqueNakedSingle:"네이키드 싱글",
+    tutorTechniqueHiddenSingle:"히든 싱글",tutorTechniqueNakedPair:"네이키드 페어",
+    tutorTechniquePointingPair:"포인팅 페어",tutorTechniqueBoxLine:"박스-라인 리덕션",
+    tutorPlace:"배치",tutorEliminate:"제거"
   }
 };
 
@@ -1324,6 +1406,9 @@ let completedTrainingRun = null;
 let selectedLearningCell = null;
 let selectedLearningDigit = null;
 let learningFeedback = { result: "", message: "" };
+let tutorHintLevel = 0;
+let tutorOutput = null;
+let lastTutorAnswer = null;
 
 // 历史统计 & 未完成对局缓存
 function readLocalJson(key,fallback){
@@ -1846,6 +1931,9 @@ function startTrainingProblem(problemId,challenge=null){
   selectedLearningCell={...problem.exercise.focus};
   selectedLearningDigit=null;
   learningFeedback={result:"",message:""};
+  tutorHintLevel=0;
+  tutorOutput=null;
+  lastTutorAnswer=null;
   if(challenge){
     recordLearningHistoryEvent("challenge.participated",{
       challengeId:challenge.id,
@@ -1911,6 +1999,9 @@ function startLearningExercise(lesson){
   }
   currentTrainingProblem=null;
   currentTrainingChallenge=null;
+  tutorHintLevel=0;
+  tutorOutput=null;
+  lastTutorAnswer=null;
   currentLearningExerciseId=lesson.exercise.id;
   const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
   if(!exercise) throw new Error(`Exercise data is missing: ${currentLearningExerciseId}`);
@@ -2001,6 +2092,7 @@ function renderLearningExercise(){
   feedback.setAttribute("role","status");
   feedback.dataset.result=learningFeedback.result;
   view.appendChild(feedback);
+  renderLearningTutor(view);
   const actions=createLearningElement("div","learning-actions");
   const check=createLearningElement("button","learning-primary",learningText("learningCheckAnswer"));
   check.type="button";
@@ -2022,6 +2114,121 @@ function renderLearningExercise(){
   view.appendChild(actions);
   learningLessonPanelEl.appendChild(view);
 }
+function renderLearningTutor(container){
+  const panel=createLearningElement("section","learning-tutor");
+  panel.appendChild(createLearningElement("h4","",learningText("tutorTitle")));
+  const actions=createLearningElement("div","learning-tutor-actions");
+  const buttons=[
+    ["explain","tutorExplainButton",false],
+    ["hint","tutorHintButton",false],
+    ["diagnose","tutorDiagnoseButton",!lastTutorAnswer],
+    ["review","tutorReviewButton",false],
+    ["practice","tutorPracticeButton",false]
+  ];
+  for(const [action,key,disabled] of buttons){
+    const label=action==="hint"&&tutorHintLevel>0
+      ?`${learningText(key)} (${Math.min(tutorHintLevel,3)}/3)`
+      :learningText(key);
+    const button=createLearningElement("button","",label);
+    button.type="button";
+    button.disabled=disabled;
+    button.addEventListener("click",()=>requestLearningTutor(action));
+    actions.appendChild(button);
+  }
+  panel.appendChild(actions);
+  if(tutorOutput){
+    const response=createLearningElement("p","learning-tutor-response",tutorOutput);
+    response.setAttribute("role","status");
+    response.setAttribute("aria-live","polite");
+    panel.appendChild(response);
+  }
+  container.appendChild(panel);
+}
+function requestLearningTutor(action){
+  const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
+  if(!exercise) throw new Error(`Exercise data is missing: ${currentLearningExerciseId}`);
+  const context=SudokuLearning.createTrainingTutorContext({
+    problemId:exercise.id,
+    grid:exercise.grid,
+    progress:learningProgress,
+    history:sudoHistory,
+    selectedCell:selectedLearningCell,
+    selectedDigit:selectedLearningDigit,
+    lastAnswer:lastTutorAnswer
+  });
+  if(action==="hint") tutorHintLevel=Math.min(tutorHintLevel+1,3);
+  const guidance=SudokuLearning.getTutorGuidance(context,{
+    action,
+    hintLevel:Math.max(tutorHintLevel,1)
+  });
+  if(action==="practice"){
+    const message=learningText("tutorPracticeRecommendation",{title:guidance.title});
+    startTrainingProblem(guidance.problemId);
+    learningFeedback={result:"",message};
+    renderLearningExercise();
+    return;
+  }
+  tutorOutput=formatTutorGuidance(guidance);
+  renderLearningExercise();
+}
+function formatTutorGuidance(guidance){
+  if(guidance.action==="explain"){
+    return `${guidance.lessonTitle}: ${guidance.explanation}`;
+  }
+  if(guidance.action==="hint"){
+    if(!guidance.available&&guidance.available!==undefined) return learningText("tutorHintUnavailable");
+    if(guidance.techniqueId==="candidate-calculation"){
+      const candidates=(guidance.candidates||guidance.reveal?.candidates||[]).join(", ");
+      if(guidance.hintLevel===1) return learningText("tutorCandidateHint1");
+      return learningText(guidance.hintLevel===2?"tutorCandidateHint2":"tutorCandidateHint3",{candidates});
+    }
+    if(guidance.hintLevel===1){
+      return learningText("tutorPatternHint1",{
+        technique:learningText(tutorTechniqueTranslationKey(guidance.techniqueId))
+      });
+    }
+    if(guidance.hintLevel===2){
+      return learningText("tutorPatternHint2",{
+        row:guidance.cell.row+1,col:guidance.cell.col+1
+      });
+    }
+    const reveal=guidance.reveal;
+    return learningText("tutorPatternHint3",{
+      row:reveal.row+1,
+      col:reveal.col+1,
+      kind:learningText(reveal.kind==="placement"?"tutorPlace":"tutorEliminate"),
+      digit:reveal.digit,
+      reason:reveal.reason
+    });
+  }
+  if(guidance.action==="diagnose"){
+    if(!guidance.available) return learningText("tutorNoDiagnosis");
+    return learningText(guidance.correct?"tutorDiagnosisCorrect":"tutorDiagnosisIncorrect",{
+      reason:guidance.reason
+    });
+  }
+  if(guidance.action==="review"){
+    return learningText("tutorReviewSummary",{
+      title:guidance.lessonTitle,
+      attempts:guidance.attempts,
+      correct:guidance.correct,
+      incorrect:guidance.incorrect
+    });
+  }
+  return "";
+}
+function tutorTechniqueTranslationKey(techniqueId){
+  const keys={
+    "candidate-calculation":"tutorTechniqueCandidate",
+    "naked-single":"tutorTechniqueNakedSingle",
+    "hidden-single":"tutorTechniqueHiddenSingle",
+    "naked-pair":"tutorTechniqueNakedPair",
+    "pointing-pair":"tutorTechniquePointingPair",
+    "box-line-reduction":"tutorTechniqueBoxLine"
+  };
+  if(!keys[techniqueId]) throw new RangeError(`Unknown tutor technique: ${techniqueId}`);
+  return keys[techniqueId];
+}
 function submitLearningAnswer(){
   const exercise=SudokuLearning.getExercise(currentLearningExerciseId);
   if(!selectedLearningCell){
@@ -2040,6 +2247,13 @@ function submitLearningAnswer(){
     :SudokuLearning.evaluateGuess(exercise.grid,exercise.techniqueId,{
       ...selectedLearningCell,digit:selectedLearningDigit
     });
+  lastTutorAnswer={
+    row:selectedLearningCell.row,
+    col:selectedLearningCell.col,
+    digit:selectedLearningDigit,
+    correct:result.correct
+  };
+  tutorOutput=null;
   recordLearningHistoryEvent("exercise.attempted",{
     exerciseId:exercise.id,
     techniqueId:exercise.techniqueId,

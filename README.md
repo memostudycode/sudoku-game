@@ -78,6 +78,17 @@ Achievements and `sudo-history` are event-driven and private to this browser.
 - History and unlocks are stored locally under `sudoHistory`; there are no accounts, public profiles, or synchronization. Clearing browser storage removes this local record.
 - Portable export/import remains a possible future enhancement; history is currently local to this browser.
 
+## AI Tutor (Phase 5 in progress)
+The first Phase 5 milestone adds an optional, rule-based tutor backed by the local Sudoku logic. No AI provider, API key, account, or network request is needed.
+
+- Explain the active technique using the lesson's verified reasoning.
+- Give up to three progressive hints: technique pattern, relevant cell, then a solver-verified move.
+- Diagnose the most recently submitted answer by checking it against the current puzzle and technique.
+- Review attempts and correct/incorrect practice history, or open another verified training exercise.
+- Tutor context includes the active puzzle, candidate lists, current selection, lesson, technique, and prior attempts. It deliberately excludes a completed solution.
+
+An external AI provider remains a possible opt-in extension, not a dependency for tutoring or core learning.
+
 The learning and training logic and local progress storage have focused tests. Run them with Node.js:
 ```sh
 node --test learning.test.js
