@@ -4,6 +4,27 @@ require('./storage');
 require('./puzzle-engines');
 require('./nonogram-engine');
 require('./learning');
+require('./backup');
+const B = SudokuBackup;
+test('validated import, confirmation, repeat merge, replacement and rollback', () => {
+  const store = SudokuStorage.create(memory());
+  store.setItem('sudokuTheme','dark');
+  const h = SudokuLearning.recordHistoryEvent(SudokuLearning.createEmptyHistory(),'puzzle.solved',
+    {difficulty:'easy',mode:'time',score:10,durationSeconds:50}).history;
+  const file = JSON.stringify({version:1,privateGame:false,data:{sudoHistory:h}});
+  assert.equal(B.restore(store,file,'replace',()=>false),false);
+  for (const invalid of ['{',file.replace('"version":1','"version":2'),file.replace('easy','bad'),
+    JSON.stringify({version:1,privateGame:true,data:{sudokuUnfinishedGame:{solution:[]}}})]) {
+    assert.throws(() => B.restore(store,invalid,'replace',()=>true));
+  }
+  assert.deepEqual(B.snapshot(store),{sudokuTheme:'dark'});
+  B.restore(store,file,'merge',()=>true);
+  B.restore(store,file,'merge',()=>true);
+  assert.equal(B.snapshot(store).sudoHistory.events.length,h.events.length);
+  B.restore(store,file,'replace',()=>true);
+  assert.equal(JSON.parse(store.getItem('rollback')).data.sudokuTheme,'dark');
+  assert.equal(store.getItem('sudokuTheme'),null);
+});
 function memory() {
   const map = new Map();
   return {getItem:k => map.get(k) ?? null, setItem:(k,v) => map.set(k,v), removeItem:k => map.delete(k)};

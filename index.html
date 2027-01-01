@@ -741,6 +741,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     </div>
   </div>
   <div class="settings-bar">
+    <button type="button" onclick="document.getElementById('dataDialog').showModal()">Account &amp; data</button>
     <div class="setting-control">
       <label for="languageSelect" data-i18n="language">Language</label>
       <select id="languageSelect">
@@ -849,10 +850,21 @@ button:disabled{cursor:not-allowed;opacity:.55}
   </div>
 </div>
 
+<dialog id="dataDialog" aria-label="Account and data">
+  <form method="dialog"><button>Close</button></form>
+  <p id="dataStatus" role="status"></p>
+  <p>Private JSON backup (unencrypted)</p>
+  <label><input id="includeGame" type="checkbox"> Include unfinished puzzle and solution</label>
+  <button id="backupBtn">Export JSON</button>
+  <p><input id="backupFile" type="file" accept="application/json,.json"></p>
+  <select id="backupMode"><option value="merge">Merge</option><option value="replace">Replace local data</option></select>
+  <button id="restoreBtn">Import JSON</button>
+</dialog>
 <script src="puzzle-engines.js"></script>
 <script src="nonogram-engine.js"></script>
 <script src="storage.js"></script>
 <script src="learning.js"></script>
+<script src="backup.js"></script>
 <script>
 const translations = {
   en: {
@@ -1674,6 +1686,7 @@ function recordLearningHistoryEvent(type,payload){
   }
   try{
     const recorded=SudokuLearning.recordHistoryEvent(sudoHistory,type,payload);
+    for(const event of recorded.history.events.slice(sudoHistory.events.length)) event.syncId=SudokuBackup.id();
     sudoHistory=historyRepository.save(recorded.history);
     updateLearningStorageNotice();
     return true;
@@ -2512,6 +2525,7 @@ function submitLearningAnswer(){
   tutorOutput=null;
   recordLearningHistoryEvent("exercise.attempted",{
     exerciseId:exercise.id,
+    challengeDate:currentTrainingChallenge?.date,
     techniqueId:exercise.techniqueId,
     correct:result.correct
   });
@@ -2865,6 +2879,7 @@ function completeCurrentGame(){
   if(isTimeMode && timerRunning) pauseTimerLogic();
   const durationSeconds = getTotalElapsedSeconds();
   const record = {
+    syncId:SudokuBackup.id(),
     mode:isTimeMode ? "time" : "practice",
     difficulty:currentDiff,
     durationSeconds,
